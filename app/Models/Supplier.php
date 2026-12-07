@@ -30,6 +30,11 @@ use Illuminate\Support\Carbon;
  */
 class Supplier extends Model
 {
+    /** Firestore document IDs are UUID strings, not SQL auto-increment integers. */
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     /**
      * Mass-assignable attributes.
      *

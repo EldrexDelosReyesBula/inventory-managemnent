@@ -45,6 +45,7 @@
     @include('partials.mobile-tabs')
 
     {{-- Modular Application Script --}}
+    <script src="{{ asset('js/vendor/JsBarcode.all.min.js') }}"></script>
     <script type="module" src="{{ asset('js/script.js') }}"></script>
     @stack('scripts')
 

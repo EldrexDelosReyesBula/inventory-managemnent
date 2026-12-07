@@ -52,3 +52,7 @@ Skills.md
 CHANGELOG.md
 .vercel
 .env*
+
+# Firebase service-account keys
+/*firebase-adminsdk*.json
+/firebase-service-account.json

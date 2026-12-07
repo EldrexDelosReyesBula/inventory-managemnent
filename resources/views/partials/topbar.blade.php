@@ -17,7 +17,7 @@
     </button>
 
     {{-- Current page title --}}
-    <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
 
     {{-- Right-side controls --}}
     <div class="topbar-controls" role="group" aria-label="Topbar actions">
@@ -102,29 +102,7 @@
                     </div>
                 </div>
 
-                {{-- System stats --}}
-                <div class="profile-stats">
-                    <div class="profile-stat">
-                        <span class="profile-stat-label">Active Items</span>
-                        <span class="profile-stat-value">{{ number_format($totalItems ?? 0) }}</span>
-                    </div>
-                    <div class="profile-stat">
-                        <span class="profile-stat-label">Low Stock</span>
-                        <span class="profile-stat-value" style="{{ ($lowStockCount ?? 0) > 0 ? 'color: #dc2626; font-weight: 700;' : '' }}">{{ number_format($lowStockCount ?? 0) }}</span>
-                    </div>
-                </div>
-
-                {{-- Quick actions --}}
-                <nav class="profile-nav" aria-label="Profile navigation">
-                    <button class="profile-nav-item" onclick="showPage('settings'); closeProfilePanel();">
-                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
-                        System Settings
-                    </button>
-                    <button class="profile-nav-item" onclick="showPage('reports'); closeProfilePanel();">
-                        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
-                        Reports
-                    </button>
-                </nav>
+                <p class="profile-session-note">You’re signed in with your verified campus identity.</p>
 
                 <div class="dropdown-panel-footer">
                     <form method="POST" action="{{ route('logout') }}">

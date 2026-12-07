@@ -45,6 +45,134 @@ export function filterProductsTable() {
     }
 }
 
+function createSku() {
+    const bytes = new Uint8Array(6);
+    if (window.crypto?.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+    } else {
+        bytes.forEach((_, index) => { bytes[index] = Math.floor(Math.random() * 256); });
+    }
+
+    return `SKU-${Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+function drawBarcode(svg, value, status) {
+    const sku = value.trim();
+    if (!sku) {
+        svg?.replaceChildren();
+        if (status) status.textContent = 'A unique SKU will be assigned when this product is saved.';
+        return false;
+    }
+    if (!svg || typeof window.JsBarcode !== 'function') {
+        if (status) status.textContent = 'Barcode preview could not load. The SKU can still be saved.';
+        return false;
+    }
+
+    try {
+        window.JsBarcode(svg, sku, { format: 'CODE128', lineColor: '#20242c', width: 1.45, height: 48, displayValue: false, margin: 0 });
+        if (status) status.textContent = 'Code 128 barcode generated from this SKU.';
+        return true;
+    } catch {
+        svg.replaceChildren();
+        if (status) status.textContent = 'Use letters and numbers in the SKU to generate a barcode.';
+        return false;
+    }
+}
+
+function initBarcodeAutomation() {
+    const skuInput = /** @type {HTMLInputElement|null} */ (document.getElementById('prodSku'));
+    const preview = document.getElementById('newProductBarcode');
+    const previewStatus = document.getElementById('newProductBarcodeStatus');
+    const generateButton = document.getElementById('generateSkuBtn');
+
+    if (skuInput) {
+        if (!skuInput.value.trim()) skuInput.value = createSku();
+        drawBarcode(preview, skuInput.value, previewStatus);
+        skuInput.addEventListener('input', () => drawBarcode(preview, skuInput.value, previewStatus));
+        generateButton?.addEventListener('click', () => {
+            skuInput.value = createSku();
+            drawBarcode(preview, skuInput.value, previewStatus);
+            skuInput.focus();
+            skuInput.select();
+        });
+    }
+
+    const dialog = /** @type {HTMLDialogElement|null} */ (document.getElementById('barcodeDialog'));
+    const labelSvg = document.getElementById('barcodeLabelSvg');
+    const productName = document.getElementById('barcodeProductName');
+    const productSku = document.getElementById('barcodeLabelSku');
+    let lastTrigger = null;
+
+    document.querySelectorAll('[data-print-barcode]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const sku = button.getAttribute('data-sku') || '';
+            if (!dialog || !drawBarcode(labelSvg, sku, null)) return;
+            lastTrigger = /** @type {HTMLElement} */ (button);
+            if (productName) productName.textContent = button.getAttribute('data-name') || 'Product';
+            if (productSku) productSku.textContent = sku;
+            dialog.showModal();
+        });
+    });
+
+    const closeDialog = () => {
+        if (dialog?.open) dialog.close();
+        lastTrigger?.focus();
+    };
+    document.getElementById('closeBarcodeDialog')?.addEventListener('click', closeDialog);
+    document.getElementById('cancelBarcodeDialog')?.addEventListener('click', closeDialog);
+    document.getElementById('printBarcodeBtn')?.addEventListener('click', () => window.print());
+    dialog?.addEventListener('click', (event) => {
+        if (event.target === dialog) closeDialog();
+    });
+
+    const stockScanners = [
+        ['stockInBarcodeScan', 'stockInSku', 'stockInQty', 'stockInScanStatus'],
+        ['stockOutBarcodeScan', 'stockOutSku', 'stockOutQty', 'stockOutScanStatus'],
+    ];
+    stockScanners.forEach(([scannerId, selectId, quantityId, statusId]) => {
+        const scanner = /** @type {HTMLInputElement|null} */ (document.getElementById(scannerId));
+        const select = /** @type {HTMLSelectElement|null} */ (document.getElementById(selectId));
+        const status = document.getElementById(statusId);
+        if (!scanner || !select) return;
+        scanner.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const code = scanner.value.trim().toLocaleLowerCase();
+            const option = Array.from(select.options).find((item) => item.value.toLocaleLowerCase() === code);
+            status?.classList.remove('is-error');
+            if (!code || !option) {
+                if (status) {
+                    status.textContent = code ? 'No product matches that barcode.' : 'Scan a product SKU first.';
+                    status.classList.add('is-error');
+                }
+                return;
+            }
+            select.value = option.value;
+            if (status) status.textContent = `Selected ${option.textContent?.trim() || option.value}`;
+            document.getElementById(quantityId)?.focus();
+        });
+    });
+}
+
+function exportVisibleProducts() {
+    const table = document.getElementById('productsTable');
+    if (!table) return;
+    const rows = Array.from(table.querySelectorAll('tbody tr.product-row'))
+        .filter((row) => /** @type {HTMLElement} */ (row).style.display !== 'none');
+    const header = Array.from(table.querySelectorAll('thead th')).slice(0, 7).map((cell) => cell.textContent.trim());
+    const records = [header, ...rows.map((row) => Array.from(row.querySelectorAll('td')).slice(0, 7).map((cell) => cell.textContent.trim()))];
+    const csv = records.map((record) => record.map((rawValue) => {
+        const value = /^[\s]*[=+@\-]/.test(rawValue) ? `'${rawValue}` : rawValue;
+        return `"${value.replaceAll('"', '""')}"`;
+    }).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `stockroom-products-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /**
  * Buksan at punan ang Edit Product modal dialog gamit ang kasalukuyang datos ng produkto.
  *
@@ -112,6 +240,8 @@ export function initProductManager() {
     if (categorySelect) {
         categorySelect.addEventListener('change', filterProductsTable);
     }
+    document.getElementById('exportProductsBtn')?.addEventListener('click', exportVisibleProducts);
+    initBarcodeAutomation();
 
     // Modal background click dismissal: kapag nag-click sa labas ng card, isara
     const modal = document.getElementById('editProductModal');

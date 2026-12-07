@@ -31,11 +31,10 @@ export const inventorySubPages = [
     'inventory',
     'products',
     'stock',
-    'stock-in',
-    'stock-out',
     'inventory-management',
     'low-stock',
 ];
+const inventoryPages = [...inventorySubPages, 'stock-in', 'stock-out'];
 
 /**
  * Activates a target page section and synchronizes all navigation active states.
@@ -80,14 +79,15 @@ function updateTopbarTitle(pageID) {
  * @returns {void}
  */
 export function updateNavActiveStates(pageID) {
-    const isInventory = inventorySubPages.includes(pageID);
+    const isInventory = inventoryPages.includes(pageID);
+    const isInventorySection = inventorySubPages.includes(pageID);
 
     // Sidebar main links
     document.querySelectorAll('.sidebar .side-link').forEach((link) => {
         const pageAttr = link.getAttribute('data-page');
         if (link.id === 'sideInventoryToggle') {
-            link.classList.toggle('active', isInventory);
-            link.setAttribute('aria-expanded', String(isInventory));
+            link.classList.toggle('active', isInventorySection);
+            link.setAttribute('aria-expanded', String(isInventorySection));
         } else {
             link.classList.toggle('active', pageAttr === pageID);
         }
@@ -101,7 +101,7 @@ export function updateNavActiveStates(pageID) {
     // Keep inventory accordion open when any sub-page is active
     const sideInventory = document.getElementById('sideInventory');
     if (sideInventory) {
-        sideInventory.classList.toggle('show', isInventory);
+        sideInventory.classList.toggle('show', isInventorySection);
     }
 
     // Mobile bottom tabs

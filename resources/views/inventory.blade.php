@@ -163,6 +163,9 @@
                         <option value="{{ strtoupper($cat) }}">{{ $cat }}</option>
                     @endforeach
                 </select>
+                <button type="button" class="btn btn-outline export-products-btn" id="exportProductsBtn">
+                    <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Export visible rows
+                </button>
             </div>
 
             <div class="table-responsive">
@@ -198,6 +201,9 @@
                                 </td>
                                 <td>
                                     <div class="actions-cell" style="justify-content: flex-end;">
+                                        <button type="button" class="btn-sm btn-outline barcode-print-trigger" data-print-barcode data-sku="{{ $product->sku }}" data-name="{{ $product->name }}" aria-label="Print barcode label for {{ $product->name }}">
+                                            <i class="fa-solid fa-barcode" aria-hidden="true"></i> Label
+                                        </button>
                                         <button type="button" class="btn-sm btn-outline"
                                             onclick="openEditProductModal({{ json_encode([
                                                 'id'            => $product->id,
@@ -315,9 +321,9 @@
                 <label for="stockInBarcodeScan" style="font-size: 13px; color: #475569; margin: 0;">
                     <i class="fa-solid fa-barcode"></i> SKU / Barcode Scan:
                 </label>
-                <input type="text" id="stockInBarcodeScan" placeholder="Type/scan SKU & press Enter..."
-                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;"
-                    onkeydown="if(event.key === 'Enter') { event.preventDefault(); const s = document.getElementById('stockInSku'); for(let i=0; i<s.options.length; i++) { if(s.options[i].value.toLowerCase() === this.value.trim().toLowerCase()) { s.selectedIndex = i; break; } } }">
+                <input type="text" id="stockInBarcodeScan" placeholder="Scan or enter product SKU"
+                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off">
+                <span class="scan-status" id="stockInScanStatus" aria-live="polite"></span>
             </div>
 
             <form method="POST" action="{{ route('stock.in') }}">
@@ -362,9 +368,9 @@
                 <label for="stockOutBarcodeScan" style="font-size: 13px; color: #475569; margin: 0;">
                     <i class="fa-solid fa-barcode"></i> SKU / Barcode Scan:
                 </label>
-                <input type="text" id="stockOutBarcodeScan" placeholder="Type/scan SKU & press Enter..."
-                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;"
-                    onkeydown="if(event.key === 'Enter') { event.preventDefault(); const s = document.getElementById('stockOutSku'); for(let i=0; i<s.options.length; i++) { if(s.options[i].value.toLowerCase() === this.value.trim().toLowerCase()) { s.selectedIndex = i; break; } } }">
+                <input type="text" id="stockOutBarcodeScan" placeholder="Scan or enter product SKU"
+                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off">
+                <span class="scan-status" id="stockOutScanStatus" aria-live="polite"></span>
             </div>
 
             <form method="POST" action="{{ route('stock.out') }}">
@@ -494,7 +500,7 @@
     <section class="page {{ ($activePage ?? '') === 'add-product' ? 'active' : '' }}" id="add-product">
         <div class="page-header">
             <h1>Add Product</h1>
-            <p>Register a new inventory item into the SQLite database catalog.</p>
+            <p>Add an item to the catalog and generate a ready-to-scan barcode label.</p>
         </div>
         <div class="card">
             <form method="POST" action="{{ route('products.store') }}">
@@ -504,9 +510,10 @@
                         <label for="prodName">Product Name</label>
                         <input type="text" name="name" id="prodName" placeholder="e.g. Wireless Ergonomic Mouse" value="{{ old('name') }}" required>
                     </div>
-                    <div class="form-group">
-                        <label for="prodSku">SKU Code</label>
-                        <input type="text" name="sku" id="prodSku" placeholder="e.g. SKU-9102" value="{{ old('sku') }}" required>
+                    <div class="form-group sku-form-group">
+                        <div class="sku-label-row"><label for="prodSku">SKU and barcode</label><button type="button" class="sku-generate-btn" id="generateSkuBtn"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Generate new</button></div>
+                        <div class="sku-control"><input type="text" name="sku" id="prodSku" placeholder="Generated automatically" value="{{ old('sku') }}" maxlength="50" autocomplete="off"><span class="sku-auto-note">Unique product code</span></div>
+                        <div class="barcode-preview-card"><div><strong>Barcode preview</strong><span id="newProductBarcodeStatus" aria-live="polite">A unique SKU will be assigned when this product is saved.</span></div><svg id="newProductBarcode" aria-label="Barcode preview"></svg></div>
                     </div>
                     <div class="form-group">
                         <label for="prodCategory">Category</label>
@@ -541,7 +548,7 @@
                     </div>
                 </div>
                 <button class="btn btn-primary" type="submit" style="margin-top: 16px;">
-                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Save Product to Database
+                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Save product
                 </button>
             </form>
         </div>
@@ -874,5 +881,18 @@
             </form>
         </div>
     </div>
+
+    <dialog class="barcode-dialog" id="barcodeDialog" aria-labelledby="barcodeDialogTitle">
+        <div class="barcode-dialog-head">
+            <div><p class="barcode-dialog-kicker">PRODUCT LABEL</p><h2 id="barcodeDialogTitle">Barcode label</h2></div>
+            <button type="button" class="modal-close" id="closeBarcodeDialog" aria-label="Close barcode dialog">&times;</button>
+        </div>
+        <div class="barcode-label">
+            <strong class="barcode-label-name" id="barcodeProductName"></strong>
+            <svg id="barcodeLabelSvg" aria-label="Product barcode"></svg>
+            <code id="barcodeLabelSku"></code>
+        </div>
+        <div class="barcode-dialog-actions"><button type="button" class="btn btn-outline" id="cancelBarcodeDialog">Close</button><button type="button" class="btn btn-primary" id="printBarcodeBtn"><i class="fa-solid fa-print" aria-hidden="true"></i> Print label</button></div>
+    </dialog>
 
 @endsection

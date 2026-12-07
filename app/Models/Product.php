@@ -19,11 +19,11 @@ use Illuminate\Support\Carbon;
  * - Tinatawag ito ng ProductController, StockController, at InventoryController
  *   tuwing kailangan mag-create, mag-update, mag-audit ng stock, o mag-reorder.
  *
- * @property int $id - Primary key ng produkto
+ * @property string $id - Firestore document ID ng produkto
  * @property string $name - Pangalan ng produkto (hal. Wireless Mouse M100)
  * @property string $sku - Stock Keeping Unit (unique code, hal. SKU-8921)
  * @property string $category - Kategorya (Electronics, Office Supplies, etc.)
- * @property int|null $supplier_id - Foreign key papunta sa official supplier
+ * @property string|null $supplier_id - Firestore document ID ng supplier
  * @property string|null $location - Lokasyon sa warehouse (Aisle 1, Shelf B)
  * @property int $quantity - Kasalukuyang bilang ng piraso sa imbentaryo
  * @property int $reorder_point - Critical threshold; kapag umabot dito, magiging 'Low Stock'
@@ -35,6 +35,11 @@ use Illuminate\Support\Carbon;
  */
 class Product extends Model
 {
+    /** Firestore document IDs are UUID strings, not SQL auto-increment integers. */
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     /**
      * Mga fields na pinapayagang i-mass assign via Product::create() o $product->update().
      *
@@ -59,7 +64,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'supplier_id'   => 'integer',
+            'supplier_id'   => 'string',
             'quantity'      => 'integer',
             'reorder_point' => 'integer',
             'price'         => 'decimal:2',

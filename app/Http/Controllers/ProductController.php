@@ -8,6 +8,7 @@ use App\Services\FirestoreStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -25,7 +26,15 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request, FirestoreStore $firestore): RedirectResponse
     {
         $data = $request->validated();
-        if (collect($firestore->all('products'))->contains(fn ($p) => strcasecmp($p['sku'] ?? '', $data['sku']) === 0)) {
+        $products = collect($firestore->all('products'));
+        $sku = trim((string) ($data['sku'] ?? ''));
+        if ($sku === '') {
+            do {
+                $sku = 'SKU-'.Str::upper(Str::random(8));
+            } while ($products->contains(fn ($p) => strcasecmp($p['sku'] ?? '', $sku) === 0));
+            $data['sku'] = $sku;
+        }
+        if ($products->contains(fn ($p) => strcasecmp($p['sku'] ?? '', $data['sku']) === 0)) {
             return back()->withInput()->withErrors(['sku' => 'That SKU is already in use.']);
         }
         if (! empty($data['supplier_id']) && ! $firestore->find('suppliers', $data['supplier_id'])) {

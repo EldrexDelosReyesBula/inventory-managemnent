@@ -22,6 +22,11 @@ use Illuminate\Support\Carbon;
  */
 class StockMovement extends Model
 {
+    /** Firestore document IDs are UUID strings, not SQL auto-increment integers. */
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -42,7 +47,7 @@ class StockMovement extends Model
     protected function casts(): array
     {
         return [
-            'product_id' => 'integer',
+            'product_id' => 'string',
             'quantity' => 'integer',
         ];
     }

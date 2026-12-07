@@ -35,7 +35,7 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'name'          => ['required', 'string', 'max:255'],
-            'sku'           => ['required', 'string', 'max:50'],
+            'sku'           => ['nullable', 'string', 'max:50'],
             'category'      => ['required', 'string', 'max:100'],
             'supplier_id'   => ['nullable', 'string', 'max:80'],
             'location'      => ['nullable', 'string', 'max:100'],

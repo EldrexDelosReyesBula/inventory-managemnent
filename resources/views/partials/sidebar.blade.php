@@ -1,149 +1,44 @@
-{{-- Permanent left-sidebar navigation (desktop always visible; mobile: overlay drawer) --}}
-<aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
-
-    {{-- Brand / Logo + Mobile Close Button --}}
+<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
     <div class="sidebar-header">
-        <div class="sidebar-brand" onclick="window.showPage('dashboard')" role="button" tabindex="0" aria-label="Go to Dashboard">
-            <div class="sidebar-brand-icon">
-                <i class="fa-solid fa-boxes-stacked"></i>
-            </div>
-            <span class="sidebar-brand-name">Stockroom</span>
-        </div>
-        <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Close sidebar drawer">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        <button class="sidebar-brand" type="button" onclick="showPage('dashboard')" aria-label="Stockroom dashboard">
+            <span class="sidebar-brand-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+            <span class="sidebar-brand-copy"><strong>Stockroom</strong><small>INVENTORY WORKSPACE</small></span>
         </button>
+        <button class="sidebar-close-btn" type="button" onclick="closeSidebar()" aria-label="Close navigation"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
 
-    {{-- Navigation --}}
-    <nav class="sidebar-nav" aria-label="Main Navigation">
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <p class="nav-section-label">Workspace</p>
+        <button type="button" class="side-link {{ ($activePage ?? 'dashboard') === 'dashboard' ? 'active' : '' }}" data-page="dashboard" onclick="showPage('dashboard'); closeSidebar();">
+            <i class="fa-solid fa-house" aria-hidden="true"></i><span class="side-link-label">Dashboard</span>
+        </button>
 
-        {{-- Dashboard --}}
-        <a class="side-link {{ ($activePage ?? 'dashboard') === 'dashboard' ? 'active' : '' }}"
-           data-page="dashboard"
-           onclick="showPage('dashboard'); closeSidebar();"
-           role="menuitem">
-            <span class="side-link-inner">
-                <i class="fa-solid fa-house"></i>
-                <span class="side-link-label">Dashboard</span>
-            </span>
-        </a>
-
-        {{-- Inventory accordion --}}
         <div class="side-group">
-            <button class="side-link side-link-toggle {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'stock-in', 'stock-out', 'inventory-management', 'low-stock']) ? 'active' : '' }}"
-                    id="sideInventoryToggle"
-                    onclick="toggleSideInventory()"
-                    aria-expanded="{{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'stock-in', 'stock-out', 'inventory-management', 'low-stock']) ? 'true' : 'false' }}"
-                    aria-controls="sideInventory">
-                <span class="side-link-inner">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                    <span class="side-link-label">Inventory</span>
-                </span>
-                <i class="fa-solid fa-chevron-down side-arrow" id="sideArrow"></i>
+            <button type="button" class="side-link side-link-toggle {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'active' : '' }}" id="sideInventoryToggle" onclick="toggleSideInventory()" aria-expanded="{{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'true' : 'false' }}" aria-controls="sideInventory">
+                <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span class="side-link-label">Inventory</span><i class="fa-solid fa-chevron-down side-arrow" id="sideArrow" aria-hidden="true"></i>
             </button>
-
-            <div class="side-dropdown {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'stock-in', 'stock-out', 'inventory-management', 'low-stock']) ? 'show' : '' }}"
-                 id="sideInventory"
-                 role="menu">
-                <a class="side-sub-link {{ ($activePage ?? '') === 'inventory' ? 'active' : '' }}"
-                   data-page="inventory"
-                   onclick="showPage('inventory'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-layer-group"></i> Overview
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'products' ? 'active' : '' }}"
-                   data-page="products"
-                   onclick="showPage('products'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-tag"></i> Products
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'stock' ? 'active' : '' }}"
-                   data-page="stock"
-                   onclick="showPage('stock'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-warehouse"></i> Stock Management
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'stock-in' ? 'active' : '' }}"
-                   data-page="stock-in"
-                   onclick="showPage('stock-in'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-arrow-down-to-line"></i> Stock In
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'stock-out' ? 'active' : '' }}"
-                   data-page="stock-out"
-                   onclick="showPage('stock-out'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-arrow-up-from-line"></i> Stock Out
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'inventory-management' ? 'active' : '' }}"
-                   data-page="inventory-management"
-                   onclick="showPage('inventory-management'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-sliders"></i> Management
-                </a>
-                <a class="side-sub-link {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}"
-                   data-page="low-stock"
-                   onclick="showPage('low-stock'); closeSidebar();"
-                   role="menuitem">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Low Stock
-                </a>
+            <div class="side-dropdown {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'show' : '' }}" id="sideInventory">
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory' ? 'active' : '' }}" data-page="inventory" onclick="showPage('inventory'); closeSidebar();">Overview</button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'products' ? 'active' : '' }}" data-page="products" onclick="showPage('products'); closeSidebar();">Products</button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'stock' ? 'active' : '' }}" data-page="stock" onclick="showPage('stock'); closeSidebar();">Stock levels</button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}" data-page="low-stock" onclick="showPage('low-stock'); closeSidebar();">Low stock <span class="nav-alert-dot" aria-hidden="true"></span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory-management' ? 'active' : '' }}" data-page="inventory-management" onclick="showPage('inventory-management'); closeSidebar();">Management</button>
             </div>
         </div>
 
-        {{-- Add Product --}}
-        <a class="side-link {{ ($activePage ?? '') === 'add-product' ? 'active' : '' }}"
-           data-page="add-product"
-           onclick="showPage('add-product'); closeSidebar();"
-           role="menuitem">
-            <span class="side-link-inner">
-                <i class="fa-solid fa-circle-plus"></i>
-                <span class="side-link-label">Add Product</span>
-            </span>
-        </a>
+        <p class="nav-section-label nav-section-spaced">Operations</p>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-in' ? 'active' : '' }}" data-page="stock-in" onclick="showPage('stock-in'); closeSidebar();"><i class="fa-solid fa-arrow-down-to-line" aria-hidden="true"></i><span class="side-link-label">Receive stock</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-out' ? 'active' : '' }}" data-page="stock-out" onclick="showPage('stock-out'); closeSidebar();"><i class="fa-solid fa-arrow-up-from-line" aria-hidden="true"></i><span class="side-link-label">Issue stock</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'add-product' ? 'active' : '' }}" data-page="add-product" onclick="showPage('add-product'); closeSidebar();"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i><span class="side-link-label">Add product</span></button>
 
-        {{-- Suppliers --}}
-        <a class="side-link {{ ($activePage ?? '') === 'suppliers' ? 'active' : '' }}"
-           data-page="suppliers"
-           onclick="showPage('suppliers'); closeSidebar();"
-           role="menuitem">
-            <span class="side-link-inner">
-                <i class="fa-solid fa-truck"></i>
-                <span class="side-link-label">Suppliers</span>
-            </span>
-        </a>
-
-        {{-- Reports --}}
-        <a class="side-link {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}"
-           data-page="reports"
-           onclick="showPage('reports'); closeSidebar();"
-           role="menuitem">
-            <span class="side-link-inner">
-                <i class="fa-solid fa-chart-simple"></i>
-                <span class="side-link-label">Reports</span>
-            </span>
-        </a>
-
-        {{-- Settings --}}
-        <a class="side-link {{ ($activePage ?? '') === 'settings' ? 'active' : '' }}"
-           data-page="settings"
-           onclick="showPage('settings'); closeSidebar();"
-           role="menuitem">
-            <span class="side-link-inner">
-                <i class="fa-solid fa-gear"></i>
-                <span class="side-link-label">Settings</span>
-            </span>
-        </a>
+        <p class="nav-section-label nav-section-spaced">Manage</p>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'suppliers' ? 'active' : '' }}" data-page="suppliers" onclick="showPage('suppliers'); closeSidebar();"><i class="fa-solid fa-truck" aria-hidden="true"></i><span class="side-link-label">Suppliers</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}" data-page="reports" onclick="showPage('reports'); closeSidebar();"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="side-link-label">Reports</span></button>
     </nav>
 
-    {{-- Sidebar footer --}}
-    <div class="sidebar-footer">
-        <div class="sidebar-footer-info">
-            <i class="fa-solid fa-circle-info"></i>
-        <span>ICS · Inventory</span>
-        </div>
+    <div class="sidebar-bottom">
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'settings' ? 'active' : '' }}" data-page="settings" onclick="showPage('settings'); closeSidebar();"><i class="fa-solid fa-gear" aria-hidden="true"></i><span class="side-link-label">Settings</span></button>
+        <div class="sidebar-footer"><span class="sidebar-footer-mark">ICS</span><span><strong>Inventory system</strong><small>Navotas Polytechnic College</small></span></div>
     </div>
-
 </aside>
-
-{{-- Mobile overlay backdrop --}}
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()" aria-hidden="true"></div>
