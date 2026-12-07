@@ -10,7 +10,7 @@ The repository includes a Render Blueprint and Docker image for the Laravel appl
    - `ONEPASS_CLIENT_ID`
    - `ONEPASS_CLIENT_SECRET`
 4. Add a Render secret file named `firebase-service-account.json` containing the Firebase service-account JSON. The Blueprint sets `FIREBASE_CREDENTIALS=/etc/secrets/firebase-service-account.json`.
-5. After the first deploy, copy the Render service's HTTPS URL and register `{service-url}/auth/onepass/callback` as the OnePass callback URL. If the service URL changes or a custom domain is added, update the registered callback URL.
+5. Register this exact callback URL in the OnePass application settings: `https://inventory-managemnent.onrender.com/auth/onepass/callback`. Keep it identical to `ONEPASS_REDIRECT_URI` in Render. If the service URL changes or a custom domain is added, update both values.
 
 The Blueprint sets `APP_KEY` to a Render-generated value. The startup script adds Laravel's required `base64:` prefix to Render's 44-character Base64 secret. Keep that value stable after deployment; changing it invalidates existing encrypted sessions. Firebase project ID and Firestore database are configured in the Blueprint, while all private credentials remain in Render.
 
@@ -20,7 +20,7 @@ The Blueprint sets `APP_KEY` to a Render-generated value. The startup script add
 - Sessions use Laravel's encrypted cookie driver so logins survive container restarts and do not depend on Render's ephemeral filesystem.
 - Laravel cache and compiled views live in the container filesystem. They can be recreated on each deploy.
 - The health check uses Laravel's `/up` endpoint. Laravel logs go to standard error for Render's log viewer.
-- `APP_URL` defaults at container startup to the Render HTTPS hostname. Set an explicit `APP_URL` in Render if you use a custom domain.
+- `APP_URL` and `ONEPASS_REDIRECT_URI` are set to the production Render URL in the Blueprint. Update both if you use a custom domain.
 
 ## Deploy from the dashboard
 
