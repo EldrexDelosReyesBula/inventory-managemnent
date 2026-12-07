@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class OnePassAuthController extends Controller
+{
+    public function login(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->has('onepass_user')) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.login');
+    }
+
+    public function redirect(Request $request): RedirectResponse
+    {
+        $clientId = config('services.onepass.client_id');
+        if (! $clientId || ! config('services.onepass.redirect_uri')) {
+            return redirect()->route('login')->with('error', 'OnePass sign-in is not configured yet.');
+        }
+
+        $verifier = rtrim(strtr(base64_encode(random_bytes(48)), '+/', '-_'), '=');
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+        $state = Str::random(48);
+        $request->session()->put('onepass_oauth', compact('verifier', 'state'));
+
+        $query = http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => config('services.onepass.redirect_uri'),
+            'response_type' => 'code',
+            'scope' => config('services.onepass.scopes'),
+            'state' => $state,
+            'code_challenge' => $challenge,
+            'code_challenge_method' => 'S256',
+        ]);
+
+        return redirect()->away(config('services.onepass.base_url').'/oauth/authorize?'.$query);
+    }
+
+    public function callback(Request $request): RedirectResponse
+    {
+        $oauth = $request->session()->pull('onepass_oauth');
+        if (! is_array($oauth) || ! hash_equals($oauth['state'] ?? '', (string) $request->query('state')) || ! $request->query('code')) {
+            return redirect()->route('login')->with('error', 'The OnePass sign-in could not be verified. Please try again.');
+        }
+
+        try {
+            $base = config('services.onepass.base_url');
+            $tokens = Http::asForm()->acceptJson()->timeout(20)->post($base.'/oauth/token', [
+                'grant_type' => 'authorization_code',
+                'code' => $request->query('code'),
+                'redirect_uri' => config('services.onepass.redirect_uri'),
+                'code_verifier' => $oauth['verifier'],
+                'client_id' => config('services.onepass.client_id'),
+                'client_secret' => config('services.onepass.client_secret'),
+            ])->throw()->json();
+
+            $profile = Http::withToken($tokens['access_token'] ?? '')->acceptJson()->timeout(20)
+                ->get($base.'/oauth/userinfo')->throw()->json();
+
+            if (empty($profile['sub'])) {
+                throw new \RuntimeException('OnePass returned no subject identifier.');
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put('onepass_user', [
+                'sub' => (string) $profile['sub'],
+                'name' => $profile['name'] ?? $profile['nickname'] ?? 'ICS member',
+                'email' => $profile['email'] ?? '',
+            ]);
+            $request->session()->put('admin_name', $profile['name'] ?? $profile['nickname'] ?? 'ICS member');
+            $request->session()->put('admin_email', $profile['email'] ?? '');
+
+            return redirect()->intended(route('dashboard'));
+        } catch (\Throwable $exception) {
+            logger()->warning('OnePass sign-in could not be completed.');
+
+            return redirect()->route('login')->with('error', 'OnePass sign-in could not be completed. Please try again.');
+        }
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'You have been signed out.');
+    }
+}

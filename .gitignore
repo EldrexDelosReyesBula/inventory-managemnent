@@ -1,0 +1,54 @@
+# Application & Environment
+.env
+.env.backup
+.env.production
+auth.json
+/storage/app/firebase/service-account.json
+
+# Dependencies
+/node_modules
+/vendor
+
+# Storage & Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+/storage/*.key
+/storage/pail
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+
+# Local Databases
+database/*.sqlite*
+*.sqlite
+*.sqlite-journal
+
+# Compiled Public Assets
+/public/build
+/public/hot
+/public/storage
+
+# IDEs & OS Meta
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+Homestead.json
+Homestead.yaml
+
+AGENTS.md
+Skills.md
+CHANGELOG.md
+.vercel
+.env*

@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: inventory-management
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_NAME
+        value: Stockroom
+      - key: APP_TIMEZONE
+        value: Asia/Manila
+      - key: APP_LOCALE
+        value: en
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: lax
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: FIREBASE_PROJECT_ID
+        value: ics-inventory-2be91
+      - key: FIREBASE_DATABASE
+        value: (default)
+      - key: FIREBASE_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: ONEPASS_BASE_URL
+        value: https://onepass-gdbe.onrender.com
+      - key: ONEPASS_CLIENT_ID
+        sync: false
+      - key: ONEPASS_CLIENT_SECRET
+        sync: false
+      - key: ONEPASS_SCOPES
+        value: openid profile email
