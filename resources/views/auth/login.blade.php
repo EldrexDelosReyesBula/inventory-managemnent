@@ -47,7 +47,7 @@
                 @if (session('success'))
                     <div class="login-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ session('success') }}</span></div>
                 @endif
-                <a class="onepass-button" href="{{ route('onepass.redirect') }}">
+                <a class="onepass-button" href="{{ route('onepass.redirect') }}" target="_top">
                     <img class="onepass-logo" src="{{ asset('images/login/onepass-logo.png') }}" alt="" width="22" height="22">
                     <span>Continue with OnePass</span>
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
