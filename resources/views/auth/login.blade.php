@@ -15,17 +15,17 @@
 <body class="login-page">
     <main class="login-layout">
         <section class="login-showcase" aria-label="Stockroom inventory workspace">
+            <div class="login-slideshow" aria-hidden="true">
+                <img class="login-slide is-active" src="{{ asset('images/login/hero-1.jpg') }}" alt="">
+                <img class="login-slide" src="{{ asset('images/login/hero-2.jpg') }}" alt="">
+                <img class="login-slide" src="{{ asset('images/login/hero-3.jpg') }}" alt="">
+            </div>
             <a class="login-brand" href="{{ route('login') }}" aria-label="Stockroom home">
                 <span class="login-brand-mark"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
                 <span>Stockroom</span>
             </a>
 
             <div class="login-visual" aria-hidden="true">
-                <div class="login-slideshow">
-                    <img class="login-slide is-active" src="{{ asset('images/login/hero-1.jpg') }}" alt="">
-                    <img class="login-slide" src="{{ asset('images/login/hero-2.jpg') }}" alt="">
-                    <img class="login-slide" src="{{ asset('images/login/hero-3.jpg') }}" alt="">
-                </div>
                 <div class="login-visual-copy">
                     <span class="login-eyebrow"><span></span> INVENTORY WORKSPACE</span>
                     <h1>Know what you have.<br><em>Move with confidence.</em></h1>
