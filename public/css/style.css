@@ -1554,6 +1554,53 @@ button { color:inherit; }
     *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
 
+/* Final cascade corrections for inherited legacy layout rules. */
+.login-page { display:block; place-items:initial; width:100%; min-width:320px; }
+.login-layout { display:grid; width:100%; min-width:0; }
+.login-showcase,.login-panel { min-width:0; }
+.login-brand { flex-shrink:0; }
+.sidebar { align-items:stretch; }
+.sidebar-header,.sidebar-nav,.sidebar-bottom { width:100%; min-width:0; }
+.sidebar-brand { flex:1 1 auto; justify-content:flex-start; min-width:0; }
+.sidebar-brand-copy { min-width:0; }
+.sidebar-brand-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-link { justify-content:flex-start; }
+.side-link > i:first-child { flex:0 0 19px; }
+.side-link-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-link-toggle .side-arrow { flex:0 0 auto; margin-left:auto; }
+.sidebar-nav { align-items:stretch; }
+.side-group { width:100%; min-width:0; }
+.side-dropdown { width:calc(100% - 17px); min-width:0; }
+.side-sub-link { justify-content:flex-start; gap:10px; min-width:0; }
+.side-sub-link > i { flex:0 0 15px; width:15px; color:#929baa; text-align:center; }
+.side-sub-link > span:nth-child(2) { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-sub-link.active > i { color:#f18b93; }
+.nav-section-label { color:#a0a8b5; }
+.sidebar-bottom { margin-top:auto; }
+.sidebar-footer { width:100%; min-width:0; }
+.sidebar-footer span:last-child { flex:1; min-width:0; }
+.profile-session-note { max-width:100%; padding:0 16px 16px; color:#717b8a; font-size:12px; line-height:1.55; }
+.settings-identity-note { display:flex; align-items:flex-start; gap:10px; max-width:760px; margin-bottom:21px; padding:13px 15px; color:#475365; background:#f6f8fb; border:1px solid #e5eaf1; border-radius:11px; font-size:12px; line-height:1.6; }
+.settings-identity-note > i { flex:0 0 auto; margin-top:2px; color:#8f2530; }
+.login-card-top { min-height:24px; }
+.login-panel-bottom { align-items:center; text-align:center; }
+
+@media (max-width:900px) and (min-width:769px) {
+    .login-layout { grid-template-columns:minmax(250px,.9fr) minmax(360px,1.1fr); }
+    .login-showcase { padding-inline:28px; }
+    .login-panel { padding-inline:24px; }
+    .login-visual-copy h1 { font-size:34px; }
+}
+@media (max-width:768px) {
+    .sidebar { align-items:stretch; }
+    .login-layout { grid-template-columns:minmax(0,1fr); }
+    .login-mobile-brand { display:flex; }
+}
+@media (max-width:560px) {
+    .topbar-title { max-width:32vw; }
+    .login-panel-bottom { line-height:1.45; }
+}
+
 /* Product automation: generated SKU preview, barcode labels, and scanner feedback. */
 .table-toolbar .export-products-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:41px; white-space:nowrap; }
 .sku-form-group { grid-column:1/-1; }

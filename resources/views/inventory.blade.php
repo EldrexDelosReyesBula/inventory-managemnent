@@ -697,18 +697,22 @@
     <section class="page {{ ($activePage ?? '') === 'settings' ? 'active' : '' }}" id="settings">
         <div class="page-header">
             <h1>Settings</h1>
-            <p>Configure system preferences, user roles, and alert thresholds.</p>
+            <p>Configure your workspace display and inventory preferences.</p>
         </div>
         <div class="card">
+            <div class="settings-identity-note" role="note">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>Display name and email change only how your account appears in Stockroom. Your verified OnePass identity is managed by your campus account.</span>
+            </div>
             <form method="POST" action="{{ route('settings.update') }}">
                 @csrf
                 <div class="form-grid" style="max-width: 680px; margin-bottom: 18px;">
                     <div class="form-group">
-                        <label for="settingAdminName">Administrator Name</label>
+                        <label for="settingAdminName">Workspace display name</label>
                         <input type="text" name="admin_name" id="settingAdminName" value="{{ session('admin_name', 'Administrator') }}" required>
                     </div>
                     <div class="form-group">
-                        <label for="settingAdminEmail">Administrator Email</label>
+                        <label for="settingAdminEmail">Workspace display email</label>
                         <input type="email" name="admin_email" id="settingAdminEmail" value="{{ session('admin_email', 'admin@inventory.local') }}" required>
                     </div>
                     <div class="form-group">

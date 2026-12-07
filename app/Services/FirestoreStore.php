@@ -77,7 +77,7 @@ class FirestoreStore
         $document = $this->request()->get($this->root().'/products/'.rawurlencode((string) $product['id']))->throw()->json();
         $productName = $document['name'];
         $movementId = (string) Str::uuid();
-        $movementName = $this->root().'/stock_movements/'.$movementId;
+        $movementName = $this->documentName('stock_movements', $movementId);
         $writes = [
             [
                 'update' => ['name' => $productName, 'fields' => $this->encodeFields(collect($product)->except('id')->all())],
@@ -94,6 +94,14 @@ class FirestoreStore
     private function request()
     {
         return Http::withToken($this->accessToken())->acceptJson()->asJson()->timeout(25);
+    }
+
+    /** Firestore write resource names are relative resource paths, not REST URLs. */
+    private function documentName(string $collection, string $id): string
+    {
+        return 'projects/'.config('services.firebase.project_id')
+            .'/databases/'.config('services.firebase.database', '(default)')
+            .'/documents/'.$collection.'/'.rawurlencode($id);
     }
 
     private function credentials(): ?array

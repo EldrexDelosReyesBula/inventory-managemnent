@@ -18,11 +18,11 @@
                 <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span class="side-link-label">Inventory</span><i class="fa-solid fa-chevron-down side-arrow" id="sideArrow" aria-hidden="true"></i>
             </button>
             <div class="side-dropdown {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'show' : '' }}" id="sideInventory">
-                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory' ? 'active' : '' }}" data-page="inventory" onclick="showPage('inventory'); closeSidebar();">Overview</button>
-                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'products' ? 'active' : '' }}" data-page="products" onclick="showPage('products'); closeSidebar();">Products</button>
-                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'stock' ? 'active' : '' }}" data-page="stock" onclick="showPage('stock'); closeSidebar();">Stock levels</button>
-                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}" data-page="low-stock" onclick="showPage('low-stock'); closeSidebar();">Low stock <span class="nav-alert-dot" aria-hidden="true"></span></button>
-                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory-management' ? 'active' : '' }}" data-page="inventory-management" onclick="showPage('inventory-management'); closeSidebar();">Management</button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory' ? 'active' : '' }}" data-page="inventory" onclick="showPage('inventory'); closeSidebar();"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Overview</span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'products' ? 'active' : '' }}" data-page="products" onclick="showPage('products'); closeSidebar();"><i class="fa-solid fa-tag" aria-hidden="true"></i><span>Products</span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'stock' ? 'active' : '' }}" data-page="stock" onclick="showPage('stock'); closeSidebar();"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Stock levels</span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}" data-page="low-stock" onclick="showPage('low-stock'); closeSidebar();"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Low stock</span><span class="nav-alert-dot" aria-hidden="true"></span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory-management' ? 'active' : '' }}" data-page="inventory-management" onclick="showPage('inventory-management'); closeSidebar();"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Management</span></button>
             </div>
         </div>
 

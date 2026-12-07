@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RecordStockInRequest;
 use App\Http\Requests\RecordStockOutRequest;
 use App\Services\FirestoreStore;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,10 +36,16 @@ class StockController extends Controller
         $supplierName = $supplier['name'] ?? 'General Warehouse Supplier';
         $item['quantity'] = (int) $item['quantity'] + $quantity;
         $item['updated_at'] = now()->toISOString();
-        $firestore->recordMovement($item, [
-            'product_id' => $item['id'], 'type' => 'in', 'quantity' => $quantity,
-            'notes' => "Reordered from supplier: {$supplierName}", 'created_at' => now()->toISOString(),
-        ]);
+        try {
+            $firestore->recordMovement($item, [
+                'product_id' => $item['id'], 'type' => 'in', 'quantity' => $quantity,
+                'notes' => "Reordered from supplier: {$supplierName}", 'created_at' => now()->toISOString(),
+            ]);
+        } catch (RequestException $exception) {
+            report($exception);
+
+            return back()->with('error', 'The reorder could not be recorded. Please try again.');
+        }
 
         return back()->with('success', "Reordered +{$quantity} pcs for '{$item['name']}' from {$supplierName}.");
     }
@@ -57,11 +64,17 @@ class StockController extends Controller
 
         $item['quantity'] = (int) $item['quantity'] + ($type === 'in' ? $quantity : -$quantity);
         $item['updated_at'] = now()->toISOString();
-        $firestore->recordMovement($item, [
-            'product_id' => $item['id'], 'type' => $type, 'quantity' => $quantity,
-            'notes' => $validated['notes'] ?? ($type === 'in' ? 'Stock In entry' : 'Stock Out entry'),
-            'created_at' => now()->toISOString(),
-        ]);
+        try {
+            $firestore->recordMovement($item, [
+                'product_id' => $item['id'], 'type' => $type, 'quantity' => $quantity,
+                'notes' => $validated['notes'] ?? ($type === 'in' ? 'Stock In entry' : 'Stock Out entry'),
+                'created_at' => now()->toISOString(),
+            ]);
+        } catch (RequestException $exception) {
+            report($exception);
+
+            return back()->withInput()->with('error', 'The stock movement could not be saved. Please try again.');
+        }
 
         $sign = $type === 'in' ? '+' : '−';
         return redirect()->route('stock.index')->with('success', "Stock {$type} recorded: {$sign}{$quantity} pcs for '{$item['name']}'.");
