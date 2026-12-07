@@ -27,8 +27,8 @@
         </div>
 
         <p class="nav-section-label nav-section-spaced">Operations</p>
-        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-in' ? 'active' : '' }}" data-page="stock-in" onclick="showPage('stock-in'); closeSidebar();"><i class="fa-solid fa-arrow-down-to-line" aria-hidden="true"></i><span class="side-link-label">Receive stock</span></button>
-        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-out' ? 'active' : '' }}" data-page="stock-out" onclick="showPage('stock-out'); closeSidebar();"><i class="fa-solid fa-arrow-up-from-line" aria-hidden="true"></i><span class="side-link-label">Issue stock</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-in' ? 'active' : '' }}" data-page="stock-in" onclick="showPage('stock-in'); closeSidebar();"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i><span class="side-link-label">Receive stock</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'stock-out' ? 'active' : '' }}" data-page="stock-out" onclick="showPage('stock-out'); closeSidebar();"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i><span class="side-link-label">Issue stock</span></button>
         <button type="button" class="side-link {{ ($activePage ?? '') === 'add-product' ? 'active' : '' }}" data-page="add-product" onclick="showPage('add-product'); closeSidebar();"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i><span class="side-link-label">Add product</span></button>
 
         <p class="nav-section-label nav-section-spaced">Manage</p>

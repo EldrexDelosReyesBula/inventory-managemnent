@@ -39,7 +39,7 @@
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon green">
-                    <i class="fa-solid fa-arrow-down-to-line" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="stat-label">Stock In Today</div>
