@@ -7,10 +7,13 @@ RUN npm run build
 
 FROM php:8.3-apache-bookworm
 
+COPY docker/apache-security.conf /etc/apache2/conf-available/security-hardening.conf
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libonig-dev libsqlite3-dev libzip-dev \
     && docker-php-ext-install bcmath intl mbstring opcache pdo_mysql pdo_sqlite zip \
     && a2enmod rewrite headers expires deflate \
+    && a2enconf security-hardening \
     && if ! getent group 1000 >/dev/null; then groupadd --gid 1000 render-secrets; fi \
     && usermod -aG 1000 www-data \
     && rm -rf /var/lib/apt/lists/*
