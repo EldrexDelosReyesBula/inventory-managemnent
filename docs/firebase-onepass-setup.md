@@ -12,6 +12,20 @@ Set `APP_URL` to the public application origin and register this exact callback 
 
 The requested scopes default to `openid profile email`. The app uses the access token to read `/oauth/userinfo`, then stores the returned OnePass subject and profile in the Laravel session.
 
+## Optional OnePass notifications
+
+Stockroom can send an in-app OnePass notification to the signed-in user when an issue transaction moves a product from above its reorder point to at or below it. Notifications are disabled by default. Inventory updates continue to work if OnePass delivery fails.
+
+To enable this feature, register/approve the Stockroom app in the OnePass Developer Console, request the `notification.send` scope, and declare the `inventory` notification category. Add the resulting server-side access token to Render's environment (never put it in browser code or commit it):
+
+```env
+ONEPASS_NOTIFICATIONS_ENABLED=true
+ONEPASS_ACCESS_TOKEN=your-approved-server-access-token
+ONEPASS_NOTIFICATION_SOURCE_APP=Stockroom
+```
+
+Redeploy after setting the variables so Laravel reloads its configuration. OnePass only delivers to users who have an active connection to the app and have not blocked or unsubscribed from the category. A missing token, unapproved scope, or temporary OnePass error will be logged without exposing the token or interrupting the stock transaction.
+
 ## Firestore
 
 Create a Firestore database in Native mode and a service account with permission to read and write Firestore documents. Download its JSON key into `storage/app/firebase/service-account.json`. This credential file is excluded from Git.

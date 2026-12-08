@@ -41,6 +41,11 @@ return [
         'client_secret' => env('ONEPASS_CLIENT_SECRET'),
         'redirect_uri' => env('ONEPASS_REDIRECT_URI', env('APP_URL', 'http://localhost').'/auth/onepass/callback'),
         'scopes' => env('ONEPASS_SCOPES', 'openid profile email'),
+        'notifications' => [
+            'enabled' => (bool) env('ONEPASS_NOTIFICATIONS_ENABLED', false),
+            'access_token' => env('ONEPASS_ACCESS_TOKEN'),
+            'source_app' => env('ONEPASS_NOTIFICATION_SOURCE_APP', 'Stockroom'),
+        ],
     ],
 
     'firebase' => [

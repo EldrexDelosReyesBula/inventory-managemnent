@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RecordStockInRequest;
 use App\Http\Requests\RecordStockOutRequest;
 use App\Services\FirestoreStore;
+use App\Services\OnePassNotificationService;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,14 +18,14 @@ class StockController extends Controller
         return $inventory->renderView($request, 'stock');
     }
 
-    public function stockIn(RecordStockInRequest $request, FirestoreStore $firestore): RedirectResponse
+    public function stockIn(RecordStockInRequest $request, FirestoreStore $firestore, OnePassNotificationService $onePassNotifications): RedirectResponse
     {
-        return $this->adjustStock($request, $firestore, 'in');
+        return $this->adjustStock($request, $firestore, $onePassNotifications, 'in');
     }
 
-    public function stockOut(RecordStockOutRequest $request, FirestoreStore $firestore): RedirectResponse
+    public function stockOut(RecordStockOutRequest $request, FirestoreStore $firestore, OnePassNotificationService $onePassNotifications): RedirectResponse
     {
-        return $this->adjustStock($request, $firestore, 'out');
+        return $this->adjustStock($request, $firestore, $onePassNotifications, 'out');
     }
 
     public function reorder(string $product, FirestoreStore $firestore): RedirectResponse
@@ -50,13 +51,15 @@ class StockController extends Controller
         return back()->with('success', "Reordered +{$quantity} pcs for '{$item['name']}' from {$supplierName}.");
     }
 
-    private function adjustStock(RecordStockInRequest|RecordStockOutRequest $request, FirestoreStore $firestore, string $type): RedirectResponse
+    private function adjustStock(RecordStockInRequest|RecordStockOutRequest $request, FirestoreStore $firestore, OnePassNotificationService $onePassNotifications, string $type): RedirectResponse
     {
         $validated = $request->validated();
         $item = collect($firestore->all('products'))->first(fn ($product) => strcasecmp($product['sku'] ?? '', $validated['sku']) === 0);
         if (! $item) {
             return back()->withInput()->with('error', 'No product matches that SKU.');
         }
+        $previousQuantity = (int) $item['quantity'];
+        $reorderPoint = (int) ($item['reorder_point'] ?? 0);
         $quantity = (int) $validated['quantity'];
         if ($type === 'out' && (int) $item['quantity'] < $quantity) {
             return back()->withInput()->with('error', "Insufficient stock for '{$item['name']}'. Available: {$item['quantity']}.");
@@ -74,6 +77,10 @@ class StockController extends Controller
             report($exception);
 
             return back()->withInput()->with('error', 'The stock movement could not be saved. Please try again.');
+        }
+
+        if ($type === 'out' && $previousQuantity > $reorderPoint && (int) $item['quantity'] <= $reorderPoint) {
+            $onePassNotifications->sendLowStockAlert($item, (string) $request->session()->get('onepass_user.sub', ''));
         }
 
         $sign = $type === 'in' ? '+' : '−';
