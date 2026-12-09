@@ -14,7 +14,7 @@ The requested scopes default to `openid profile email`. The app uses the access 
 
 ## Optional OnePass notifications
 
-Stockroom can send an in-app OnePass notification to the signed-in user when an issue transaction moves a product from above its reorder point to at or below it. Notifications are disabled by default. Inventory updates continue to work if OnePass delivery fails.
+Stockroom can send in-app OnePass notifications to the signed-in user for stock movements and low/critical-stock threshold crossings. Notifications are disabled by default. Inventory updates continue to work if OnePass delivery fails.
 
 To enable this feature, register/approve the Stockroom app in the OnePass Developer Console, request the `notification.send` scope, and declare the `inventory` notification category. Add the resulting server-side access token to Render's environment (never put it in browser code or commit it):
 
@@ -53,9 +53,24 @@ These rules apply to Firestore client SDK requests. They do not authorize or res
 The app stores records in these Firestore collections:
 
 - `products` — product details, quantity, pricing, and supplier document ID
-- `suppliers` — supplier contacts and supplied product lines
-- `stock_movements` — stock-in, stock-out, and reorder audit entries
+- `suppliers` — supplier contacts, store address, owner contact, and supplied product lines
+- `stock_movements` — stock-in and stock-out audit entries, including dispatch recipient, reference, and notes
+- `purchase_orders` — requested supplier quantities and order notes; creating an order never changes on-hand stock
+- `settings/system` — shared workspace currency, default low-stock threshold, and default stock location
+- `notifications` — shared stock-movement and threshold-crossing notices with workspace-wide read state
 
-Stock adjustments update the product and append the corresponding movement in one Firestore commit. Product and supplier documents use generated string IDs. The application uses Firestore REST directly and does not require Firebase credentials in the browser.
+Firestore creates collections when the application writes the first document; no manual table migration or browser-side Firebase SDK setup is needed.
+
+Stock adjustments update the product, append the audit movement, update a related purchase order when present, and save the matching notification in one Firestore commit. Product, supplier, and notification documents use generated string IDs. Signed-in Stockroom users share this server-backed workspace data; Firestore credentials never enter the browser.
+
+The workspace threshold applies to products using the default reorder point. The dashboard and notification feed show an early warning at twice the product reorder point, a low-stock alert at the reorder point, and critical/restock attention at half the reorder point or less. Products may retain an explicit custom reorder point.
+
+The REST field codec supports Firestore scalar values, timestamps, nested maps, arrays, document references, geo-points, and byte values. Use `App\Services\FirestoreValue::reference()`, `geoPoint()`, and `bytes()` when writing those special values. Keep `firestore.rules` closed to direct client access: the Laravel server authenticates through a service account, and Google Cloud IAM controls that server's access.
+
+The barcode camera uses the browser's camera permission and the rear-facing camera when available. Production camera access requires HTTPS; `localhost` is allowed for development. A handheld barcode scanner or manual SKU entry remains available if a camera is unavailable or permission is denied.
 
 `FIREBASE_CREDENTIALS` can also contain the service-account JSON content, though a local credential file is preferable. Do not commit either form of the credential.
+
+## Supplier email
+
+Configure Laravel's mail transport before using the supplier email composer. For SMTP, set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` in the deployment environment. The composer sends separate messages to each recipient (never exposes supplier addresses to other recipients), and is limited to 100 recipients per campaign.

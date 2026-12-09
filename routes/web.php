@@ -46,10 +46,12 @@ Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
 Route::post('/stock/in', [StockController::class, 'stockIn'])->name('stock.in');
 Route::post('/stock/out', [StockController::class, 'stockOut'])->name('stock.out');
 Route::post('/stock/{product}/reorder', [StockController::class, 'reorder'])->name('stock.reorder');
+Route::get('/purchase-orders', [InventoryController::class, 'purchaseOrders'])->name('purchase-orders.index');
 
 // Suppliers
 Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
 Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+Route::post('/suppliers/email', [SupplierController::class, 'email'])->name('suppliers.email');
 Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
 Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
 
@@ -62,4 +64,5 @@ Route::post('/settings', [SettingController::class, 'update'])->name('settings.u
 
 // Notifications JSON feed (for topbar panel)
 Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 });

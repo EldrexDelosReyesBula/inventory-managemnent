@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Services\FirestoreStore;
+use App\Services\InventorySettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class ProductController extends Controller
         return $inventory->renderView($request, 'add-product');
     }
 
-    public function store(StoreProductRequest $request, FirestoreStore $firestore): RedirectResponse
+    public function store(StoreProductRequest $request, FirestoreStore $firestore, InventorySettings $settings): RedirectResponse
     {
         $data = $request->validated();
         $products = collect($firestore->all('products'));
@@ -37,12 +38,18 @@ class ProductController extends Controller
         if ($products->contains(fn ($p) => strcasecmp($p['sku'] ?? '', $data['sku']) === 0)) {
             return back()->withInput()->withErrors(['sku' => 'That SKU is already in use.']);
         }
-        if (! empty($data['supplier_id']) && ! $firestore->find('suppliers', $data['supplier_id'])) {
+        $supplierId = $data['supplier_id'] ?? null;
+        if (! empty($supplierId) && ! $firestore->find('suppliers', $supplierId)) {
             return back()->withInput()->withErrors(['supplier_id' => 'Choose a supplier from the list.']);
         }
 
-        $data['supplier_id'] = $data['supplier_id'] ?: null;
-        $data['reorder_point'] = $data['reorder_point'] ?? (int) session('inventory_low_stock_threshold', 10);
+        $data['supplier_id'] = $supplierId ?: null;
+        $systemSettings = $settings->get($firestore);
+        $data['reorder_point_custom'] = (bool) ($data['reorder_point_custom'] ?? false);
+        $data['reorder_point'] = $data['reorder_point_custom']
+            ? (int) ($data['reorder_point'] ?? $systemSettings['low_stock_threshold'])
+            : $systemSettings['low_stock_threshold'];
+        $data['location'] = trim((string) ($data['location'] ?? '')) ?: $systemSettings['default_location'];
         $data['price'] = (float) ($data['price'] ?? 0);
         $data['created_at'] = now()->toISOString();
         $data['updated_at'] = $data['created_at'];
@@ -53,7 +60,11 @@ class ProductController extends Controller
 
     public function show(string $product, FirestoreStore $firestore): JsonResponse
     {
-        return response()->json($firestore->find('products', $product) ?? abort(404));
+        $productData = $firestore->find('products', $product);
+        abort_unless($productData, 404);
+        unset($productData['__firestore_update_time']);
+
+        return response()->json($productData);
     }
 
     public function lookup(string $sku, FirestoreStore $firestore): JsonResponse
@@ -63,11 +74,16 @@ class ProductController extends Controller
             return response()->json(['found' => false, 'message' => "No product found with SKU '{$sku}'."], 404);
         }
 
-        $product['supplier'] = ! empty($product['supplier_id']) ? $firestore->find('suppliers', $product['supplier_id']) : null;
+        unset($product['__firestore_update_time']);
+        $supplier = ! empty($product['supplier_id']) ? $firestore->find('suppliers', $product['supplier_id']) : null;
+        if ($supplier) {
+            unset($supplier['__firestore_update_time']);
+        }
+        $product['supplier'] = $supplier;
         return response()->json(['found' => true, 'product' => $product]);
     }
 
-    public function update(UpdateProductRequest $request, string $product, FirestoreStore $firestore): RedirectResponse
+    public function update(UpdateProductRequest $request, string $product, FirestoreStore $firestore, InventorySettings $settings): RedirectResponse
     {
         $current = $firestore->find('products', $product);
         abort_unless($current, 404);
@@ -76,12 +92,18 @@ class ProductController extends Controller
         if ($duplicate) {
             return back()->withInput()->withErrors(['sku' => 'That SKU is already in use.']);
         }
-        if (! empty($data['supplier_id']) && ! $firestore->find('suppliers', $data['supplier_id'])) {
+        $supplierId = $data['supplier_id'] ?? null;
+        if (! empty($supplierId) && ! $firestore->find('suppliers', $supplierId)) {
             return back()->withInput()->withErrors(['supplier_id' => 'Choose a supplier from the list.']);
         }
 
-        $data['supplier_id'] = $data['supplier_id'] ?: null;
-        $data['reorder_point'] = $data['reorder_point'] ?? (int) session('inventory_low_stock_threshold', 10);
+        $data['supplier_id'] = $supplierId ?: null;
+        $systemSettings = $settings->get($firestore);
+        $data['reorder_point_custom'] = (bool) ($data['reorder_point_custom'] ?? false);
+        $data['reorder_point'] = $data['reorder_point_custom']
+            ? (int) ($data['reorder_point'] ?? $systemSettings['low_stock_threshold'])
+            : $systemSettings['low_stock_threshold'];
+        $data['location'] = trim((string) ($data['location'] ?? '')) ?: $systemSettings['default_location'];
         $data['price'] = (float) ($data['price'] ?? 0);
         $data['updated_at'] = now()->toISOString();
         $updated = $firestore->update('products', $product, $data);

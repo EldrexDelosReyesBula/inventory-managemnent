@@ -37,15 +37,15 @@ Ang proyektong ito ay sumusunod sa **MVC (Model - View - Controller)** pattern. 
 | `StockController.php` | Warehouse operator. Nagre-record ng Stock In, Stock Out, at Reorder transactions. | Kapag may delivery na dumating (`/stock/in`), nag-dispatch (`/stock/out`), o nag-reorder sa supplier. |
 | `SupplierController.php` | Vendor directory manager. Nag-aayos ng listahan ng mga suppliers, pagdagdag, at pag-edit. | Kapag binuksan ang Suppliers tab (`/suppliers`) o nag-save sa Add/Edit Supplier modal dialogs. |
 | `ReportController.php` | Analytics renderer. Ipinapakita ang buwanang takbo ng stock movements at category share. | Kapag binuksan ang Reports tab (`/reports`). |
-| `SettingController.php` | Preferences manager. Nag-iingat ng Admin Name, Email, Currency, at Low Stock Threshold sa session. | Kapag nagpalit ng settings sa Settings tab (`POST /settings`). |
-| `NotificationController.php` | Real-time notification feed. Nagbabalik ng JSON list ng low stock alerts at recent transactions. | Tinatawag ng JavaScript (`fetch('/api/notifications')`) sa background tuwing 60 segundo. |
+| `SettingController.php` | Preferences manager. Iniimbak ang shared currency at low-stock threshold sa Firestore; ang display name at email ay para sa kasalukuyang session. | Kapag nagpalit ng settings sa Settings tab (`POST /settings`). |
+| `NotificationController.php` | Notification feed para sa early-warning, low-stock, critical-restock alerts, at recent transactions. | Tinatawag ng JavaScript (`fetch('/api/notifications')`) sa background tuwing 60 segundo. |
 
 ### B. Mga Eloquent Models (`app/Models/`)
 
 | File Name | Talahanayan (SQL Table) | Paliwanag (Taglish Description) |
 |---|---|---|
 | `Product.php` | `products` | Naglalaman ng pangalan, SKU, category, presyo, at dami ng produkto. May relationship na `belongsTo(Supplier::class)` para malaman kung sino ang official supplier kapag nag-reorder! |
-| `Supplier.php` | `suppliers` | Naglalaman ng pangalan ng vendor, email, telepono, at mga items na kanilang ibinibenta. May relationship na `hasMany(Product::class)`. |
+| `Supplier.php` | `suppliers` | Naglalaman ng vendor contacts, store address, owner contact, at mga items na kanilang ibinibenta. May relationship na `hasMany(Product::class)`. |
 | `StockMovement.php` | `stock_movements` | Ang logbook ng bodega. Bawat bawas o dagdag ng gamit ay may nakatalang produkto, dami, at dahilan/supplier. |
 
 ### C. Client-Side JavaScript Modules (`public/js/modules/`)

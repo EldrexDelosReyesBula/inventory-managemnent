@@ -11,9 +11,14 @@
                 <h1>Dashboard</h1>
                 <p>Real-time overview of stock levels, inventory status, and recent movements.</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="showPage('add-product')">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i> Add product
-            </button>
+            <div class="page-header-actions">
+                <button type="button" class="btn btn-outline" onclick="showPage('stock-in'); openStockInModal()">
+                    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Receive stock
+                </button>
+                <button type="button" class="btn btn-primary" onclick="showPage('add-product')">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add product
+                </button>
+            </div>
         </div>
 
         <div class="stats-grid">
@@ -34,7 +39,27 @@
                 <div>
                     <div class="stat-label">Low Stock Alerts</div>
                     <div class="stat-value text-danger">{{ number_format($lowStockCount) }}</div>
-                    <div class="stat-sub">Items below reorder point</div>
+                    <div class="stat-sub">At or below reorder point</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon red">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Critical Restocks</div>
+                    <div class="stat-value text-danger">{{ number_format($criticalStockCount) }}</div>
+                    <div class="stat-sub">At or below half the reorder point</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon amber">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Approaching Reorder</div>
+                    <div class="stat-value">{{ number_format($nearStockCount) }}</div>
+                    <div class="stat-sub">Within 2× reorder point</div>
                 </div>
             </div>
             <div class="stat-card">
@@ -61,11 +86,47 @@
 
         <div class="card">
             <p class="card-title">
+                <i class="fa-solid fa-bell" aria-hidden="true" style="color:var(--brand-600);margin-right:7px;"></i>
+                Restock Attention
+            </p>
+            <p class="form-help">Early warning begins at twice the reorder point ({{ $lowStockThreshold * 2 }} units for the workspace default). Critical stock is half the product's reorder point or lower.</p>
+            <div class="table-responsive dashboard-attention-wrap">
+                <table class="simple-table mobile-card-table dashboard-attention-table" aria-label="Products requiring restock attention">
+                    <thead>
+                        <tr><th>Product</th><th>Available</th><th>Reorder point</th><th>Status</th><th>Supplier / action</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($attentionProducts as $product)
+                            <tr>
+                                <td data-label="Product"><strong>{{ $product->name }}</strong> <code>{{ $product->sku }}</code></td>
+                                <td data-label="Available">{{ number_format($product->quantity) }} pcs</td>
+                                <td data-label="Reorder point">{{ number_format($product->reorder_point) }} pcs</td>
+                                <td data-label="Status"><span class="badge {{ $product->status_badge_class }}">{{ $product->status_label }}</span></td>
+                                <td data-label="Supplier / action">
+                                    @if ($product->supplier && $product->isLowStock())
+                                        <button class="btn-sm btn-outline" type="button" onclick="showPage('low-stock')">Create restock order</button>
+                                    @elseif (! $product->supplier)
+                                        <button class="btn-sm btn-outline" type="button" onclick="showPage('products')">Assign supplier</button>
+                                    @else
+                                        <span class="text-muted">{{ $product->supplier->name }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" style="text-align:center;color:var(--n-400);padding:20px;">No products are approaching their reorder point.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <p class="card-title">
                 <i class="fa-solid fa-clock-rotate-left" aria-hidden="true" style="color:var(--brand-600);margin-right:7px;"></i>
                 Recent Inventory Items
             </p>
-            <div class="table-responsive">
-                <table class="simple-table" aria-label="Recent inventory items">
+            <div class="table-responsive dashboard-recent-wrap">
+                <table class="simple-table mobile-card-table dashboard-recent-table" aria-label="Recent inventory items">
                     <thead>
                         <tr>
                             <th scope="col">Item Name</th>
@@ -78,12 +139,12 @@
                     <tbody>
                         @forelse ($recentProducts as $product)
                             <tr>
-                                <td><strong>{{ $product->name }}</strong></td>
-                                <td><code>{{ $product->sku }}</code></td>
-                                <td>{{ $product->category }}</td>
-                                <td>{{ number_format($product->quantity) }} pcs</td>
-                                <td>
-                                    <span class="badge {{ $product->quantity <= 0 ? 'badge-danger' : ($product->isLowStock() ? 'badge-warning' : 'badge-success') }}">
+                                <td data-label="Item name"><strong>{{ $product->name }}</strong></td>
+                                <td data-label="SKU"><code>{{ $product->sku }}</code></td>
+                                <td data-label="Category">{{ $product->category }}</td>
+                                <td data-label="Quantity">{{ number_format($product->quantity) }} pcs</td>
+                                <td data-label="Status">
+                                    <span class="badge {{ $product->status_badge_class }}">
                                         {{ $product->status_label }}
                                     </span>
                                 </td>
@@ -128,7 +189,7 @@
                                 <td>{{ $product->location ?? 'Warehouse Floor' }}</td>
                                 <td>{{ number_format($product->quantity) }} pcs</td>
                                 <td>
-                                    <span class="badge {{ $product->quantity <= 0 ? 'badge-danger' : ($product->isLowStock() ? 'badge-warning' : 'badge-success') }}">
+                                    <span class="badge {{ $product->status_badge_class }}">
                                         {{ $product->status_label }}
                                     </span>
                                 </td>
@@ -195,7 +256,7 @@
                                 <td>{{ number_format($product->quantity) }}</td>
                                 <td>{{ number_format($product->reorder_point) }}</td>
                                 <td>
-                                    <span class="badge {{ $product->quantity <= 0 ? 'badge-danger' : ($product->isLowStock() ? 'badge-warning' : 'badge-success') }}">
+                                    <span class="badge {{ $product->status_badge_class }}">
                                         {{ $product->status_label }}
                                     </span>
                                 </td>
@@ -214,6 +275,7 @@
                                                 'location'      => $product->location,
                                                 'quantity'      => $product->quantity,
                                                 'reorder_point' => $product->reorder_point,
+                                                'reorder_point_custom' => $product->reorder_point_custom,
                                                 'price'         => $product->price,
                                             ]) }})">
                                             <i class="fa-solid fa-pen-to-square"></i> Edit
@@ -280,19 +342,21 @@
                                 </td>
                                 <td>{{ number_format($product->reorder_point) }} pcs</td>
                                 <td>
-                                    <span class="badge {{ $product->quantity <= 0 ? 'badge-danger' : ($product->isLowStock() ? 'badge-warning' : 'badge-success') }}">
+                                    <span class="badge {{ $product->status_badge_class }}">
                                         {{ $product->status_label }}
                                     </span>
                                 </td>
                                 <td>
                                     @if ($product->isLowStock())
-                                        <form method="POST" action="{{ route('stock.reorder', $product->id) }}" style="display: inline;">
-                                            @csrf
-                                            <button class="btn btn-primary" type="submit" style="padding: 4px 10px; font-size: 12px;"
-                                                title="Reorder from {{ $product->supplier->name ?? 'Vendor' }}">
-                                                <i class="fa-solid fa-rotate" style="margin-right: 3px;"></i> Reorder
+                                        @if ($product->supplier)
+                                            <button class="btn btn-primary" type="button" style="padding: 4px 10px; font-size: 12px;"
+                                                onclick="openReorderModal(@js(['id' => $product->id, 'name' => $product->name, 'sku' => $product->sku, 'quantity' => $product->quantity, 'reorder_point' => $product->reorder_point, 'supplier' => $product->supplier->name]))"
+                                                title="Create a purchase order with a custom quantity">
+                                                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Order
                                             </button>
-                                        </form>
+                                        @else
+                                            <span class="badge badge-warning" title="Assign a supplier before creating an order">Assign supplier</span>
+                                        @endif
                                     @else
                                         <span style="color: #64748b; font-size: 12px;">Sufficient</span>
                                     @endif
@@ -309,49 +373,74 @@
         </div>
     </section>
 
-    {{-- 5. Stock In Form --}}
+    {{-- 5. Stock In --}}
     <section class="page {{ ($activePage ?? '') === 'stock-in' ? 'active' : '' }}" id="stock-in">
-        <div class="page-header">
-            <h1>Stock In</h1>
-            <p>Record newly arrived stock and supplier shipments into the warehouse.</p>
-        </div>
-        <div class="card">
-            {{-- Quick Barcode / SKU Scanner input --}}
-            <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-                <label for="stockInBarcodeScan" style="font-size: 13px; color: #475569; margin: 0;">
-                    <i class="fa-solid fa-barcode"></i> SKU / Barcode Scan:
-                </label>
-                <input type="text" id="stockInBarcodeScan" placeholder="Scan or enter product SKU"
-                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off">
-                <span class="scan-status" id="stockInScanStatus" aria-live="polite"></span>
+        <div class="page-header page-header-with-action">
+            <div>
+                <h1>Stock In</h1>
+                <p>Only received deliveries change on-hand quantities. Record the shipment and its purchase-order reference.</p>
             </div>
-
+            <button type="button" class="btn btn-primary" onclick="openStockInModal()">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Record stock received
+            </button>
+        </div>
+        <div class="card stock-operation-card">
+            <div class="form-group stock-scan-field">
+                <label for="stockInPageBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                <div class="stock-scan-row">
+                    <input type="text" id="stockInPageBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                    <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockInPageBarcodeScan">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
+                    </button>
+                    <span class="scan-status" id="stockInPageScanStatus" aria-live="polite"></span>
+                </div>
+            </div>
             <form method="POST" action="{{ route('stock.in') }}">
                 @csrf
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="stockInSku">Product</label>
-                        <select name="sku" id="stockInSku" required>
+                        <label for="stockInPageSku">Product</label>
+                        <select name="sku" id="stockInPageSku" required>
                             <option value="" disabled selected>Select a product to receive...</option>
                             @foreach ($products as $p)
-                                <option value="{{ $p->sku }}">
-                                    {{ $p->sku }} — {{ $p->name }} (Current: {{ $p->quantity }} pcs)
+                                <option value="{{ $p->sku }}" {{ old('sku') === $p->sku ? 'selected' : '' }}>
+                                    {{ $p->sku }} — {{ $p->name }} (On hand: {{ $p->quantity }} pcs)
                                 </option>
                             @endforeach
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="stockInQty">Quantity Received</label>
-                        <input type="number" name="quantity" id="stockInQty" min="1" placeholder="e.g. 50" required>
+                        <label for="stockInPageQty">Quantity Received</label>
+                        <input type="number" name="quantity" id="stockInPageQty" min="1" value="{{ old('quantity') }}" placeholder="e.g. 50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockInPagePurchaseOrder">Purchase Order (optional)</label>
+                        <select name="purchase_order_id" id="stockInPagePurchaseOrder">
+                            <option value="">No purchase order</option>
+                            @foreach ($purchaseOrders as $order)
+                                @php
+                                    $remainingOrderQuantity = (int) ($order['quantity'] ?? 0) - (int) ($order['received_quantity'] ?? 0);
+                                @endphp
+                                @if (($order['status'] ?? 'pending') !== 'received' && $remainingOrderQuantity > 0)
+                                    <option value="{{ $order['id'] }}"
+                                        data-sku="{{ $order['sku'] }}"
+                                        data-remaining="{{ $remainingOrderQuantity }}"
+                                        {{ old('purchase_order_id') === $order['id'] ? 'selected' : '' }}>
+                                        {{ $order['id'] }} — {{ $order['product_name'] }} ({{ $remainingOrderQuantity }} remaining)
+                                    </option>
+                                @endif
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockInPageNotes">Supplier / delivery notes</label>
+                        <textarea name="notes" id="stockInPageNotes" maxlength="255" rows="2" placeholder="Supplier shipment or invoice reference">{{ old('notes') }}</textarea>
                     </div>
                 </div>
-                <div class="form-group" style="margin-top: 14px; max-width: 500px;">
-                    <label for="stockInNotes">Notes / PO Reference</label>
-                    <input type="text" name="notes" id="stockInNotes" placeholder="e.g. Supplier Shipment PO-8841">
+                <div class="stock-form-footer">
+                    <p class="form-help">Stock changes are recorded with an audit movement. Partial purchase-order receipts are supported.</p>
+                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Record receipt</button>
                 </div>
-                <button class="btn btn-primary" type="submit" style="margin-top: 16px;">
-                    <i class="fa-solid fa-arrow-down" style="margin-right: 6px;"></i> Record Stock In
-                </button>
             </form>
         </div>
     </section>
@@ -362,15 +451,17 @@
             <h1>Stock Out</h1>
             <p>Record dispatched items, customer orders, and outbound warehouse movements.</p>
         </div>
-        <div class="card">
+        <div class="card stock-operation-card">
             {{-- Quick Barcode / SKU Scanner input --}}
-            <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-                <label for="stockOutBarcodeScan" style="font-size: 13px; color: #475569; margin: 0;">
-                    <i class="fa-solid fa-barcode"></i> SKU / Barcode Scan:
-                </label>
-                <input type="text" id="stockOutBarcodeScan" placeholder="Scan or enter product SKU"
-                    style="max-width: 260px; padding: 6px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 4px;" autocomplete="off">
-                <span class="scan-status" id="stockOutScanStatus" aria-live="polite"></span>
+            <div class="form-group stock-scan-field">
+                <label for="stockOutBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                <div class="stock-scan-row">
+                    <input type="text" id="stockOutBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                    <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockOutBarcodeScan">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
+                    </button>
+                    <span class="scan-status" id="stockOutScanStatus" aria-live="polite"></span>
+                </div>
             </div>
 
             <form method="POST" action="{{ route('stock.out') }}">
@@ -392,9 +483,19 @@
                         <input type="number" name="quantity" id="stockOutQty" min="1" placeholder="e.g. 10" required>
                     </div>
                 </div>
-                <div class="form-group" style="margin-top: 14px; max-width: 500px;">
-                    <label for="stockOutNotes">Dispatch Notes / Order Number</label>
-                    <input type="text" name="notes" id="stockOutNotes" placeholder="e.g. Sales Order #1042">
+                <div class="form-grid" style="margin-top: 14px;">
+                    <div class="form-group">
+                        <label for="stockOutDispatchTo">Dispatch to / Recipient</label>
+                        <input type="text" name="dispatch_to" id="stockOutDispatchTo" maxlength="255" placeholder="Department, customer, or recipient">
+                    </div>
+                    <div class="form-group">
+                        <label for="stockOutReference">Order / Dispatch Reference</label>
+                        <input type="text" name="reference" id="stockOutReference" maxlength="100" placeholder="e.g. Sales Order #1042">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 14px;">
+                    <label for="stockOutNotes">Dispatch Notes</label>
+                    <textarea name="notes" id="stockOutNotes" maxlength="1000" rows="3" placeholder="Reason, destination details, or handling instructions"></textarea>
                 </div>
                 <button class="btn btn-primary" type="submit" style="margin-top: 16px;">
                     <i class="fa-solid fa-arrow-up" style="margin-right: 6px;"></i> Record Stock Out
@@ -412,7 +513,7 @@
         <div class="card">
             <h3 style="font-size: 15px; margin-bottom: 12px; color: #0f172a;">Warehouse Guidelines & Configuration</h3>
             <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
-                Stock levels are automatically checked against the assigned reorder point. Items below the threshold will trigger system alerts and appear in the Low Stock section for immediate reordering.
+                Items using the workspace default are checked against {{ $lowStockThreshold }} units. Early warnings begin at twice the reorder point, low stock begins at the reorder point, and critical stock begins at half the reorder point.
             </p>
             <div class="table-responsive">
                 <table class="simple-table">
@@ -441,9 +542,14 @@
 
     {{-- 8. Low Stock Alerts --}}
     <section class="page {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}" id="low-stock">
-        <div class="page-header">
-            <h1>Low Stock Alerts</h1>
-            <p>Items that have fallen below minimum safety threshold levels.</p>
+        <div class="page-header page-header-with-action">
+            <div>
+                <h1>Low Stock Alerts</h1>
+                <p>Items at or below their reorder point. Critical items have reached half that point or less.</p>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="showPage('purchase-orders')">
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> View purchase orders
+            </button>
         </div>
         <div class="card">
             <div class="table-responsive">
@@ -474,13 +580,15 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <form method="POST" action="{{ route('stock.reorder', $low->id) }}" style="display: inline;">
-                                        @csrf
-                                        <button class="btn btn-primary" type="submit" style="padding: 4px 10px; font-size: 12px;"
-                                            title="Reorder +{{ max($low->reorder_point * 2, 20) }} pcs from {{ $low->supplier->name ?? 'Supplier' }}">
-                                            <i class="fa-solid fa-rotate" style="margin-right: 4px;"></i> Reorder (+{{ max($low->reorder_point * 2, 20) }} pcs)
+                                    @if ($low->supplier)
+                                        <button class="btn btn-primary" type="button" style="padding: 4px 10px; font-size: 12px;"
+                                            onclick="openReorderModal(@js(['id' => $low->id, 'name' => $low->name, 'sku' => $low->sku, 'quantity' => $low->quantity, 'reorder_point' => $low->reorder_point, 'supplier' => $low->supplier->name]))"
+                                            title="Choose a custom order quantity">
+                                            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Create order
                                         </button>
-                                    </form>
+                                    @else
+                                        <span class="badge badge-warning">Assign supplier</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -489,6 +597,48 @@
                                     <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> All items currently have sufficient stock.
                                 </td>
                             </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    {{-- Purchase Orders --}}
+    <section class="page {{ ($activePage ?? '') === 'purchase-orders' ? 'active' : '' }}" id="purchase-orders">
+        <div class="page-header">
+            <h1>Purchase Orders</h1>
+            <p>Custom supplier order quantities. Orders do not change on-hand stock; use Stock In when a delivery arrives.</p>
+        </div>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="simple-table">
+                    <thead>
+                        <tr><th>Created</th><th>Product</th><th>SKU</th><th>Supplier</th><th>Received / Ordered</th><th>Status</th><th>Notes</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($purchaseOrders as $order)
+                            <tr>
+                                <td>{{ !empty($order['created_at']) ? \Carbon\Carbon::parse($order['created_at'])->format('M j, Y H:i') : '—' }}</td>
+                                <td><strong>{{ $order['product_name'] ?? 'Inventory item' }}</strong></td>
+                                <td><code>{{ $order['sku'] ?? '—' }}</code></td>
+                                <td>{{ $order['supplier_name'] ?? '—' }}</td>
+                                <td>{{ number_format((int) ($order['received_quantity'] ?? 0)) }} / {{ number_format((int) ($order['quantity'] ?? 0)) }}</td>
+                                <td><span class="badge {{ ($order['status'] ?? 'pending') === 'received' ? 'badge-success' : (($order['status'] ?? '') === 'partial' ? 'badge-info' : 'badge-warning') }}">{{ ucfirst($order['status'] ?? 'pending') }}</span></td>
+                                <td>{{ $order['notes'] ?? '—' }}</td>
+                                <td>
+                                    @if (($order['status'] ?? 'pending') !== 'received')
+                                        <button class="btn-sm btn-outline" type="button"
+                                            onclick="openStockInModal(@js(['id' => $order['id'], 'sku' => $order['sku'], 'remaining' => (int) $order['quantity'] - (int) ($order['received_quantity'] ?? 0)]))">
+                                            <i class="fa-solid fa-box-open" aria-hidden="true"></i> Receive
+                                        </button>
+                                    @else
+                                        <span class="text-muted">Complete</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" style="text-align: center; color: var(--n-400); padding: 24px;">No purchase orders yet. Create one from the Low Stock page.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -536,7 +686,7 @@
                     </div>
                     <div class="form-group">
                         <label for="prodLocation">Warehouse Location</label>
-                        <input type="text" name="location" id="prodLocation" placeholder="e.g. Aisle 3, Bin C" value="{{ old('location') }}">
+                        <input type="text" name="location" id="prodLocation" placeholder="e.g. Aisle 3, Bin C" value="{{ old('location', $defaultLocation) }}">
                     </div>
                     <div class="form-group">
                         <label for="prodQty">Initial Quantity</label>
@@ -561,9 +711,14 @@
                 <h1>Suppliers</h1>
                 <p>Vendor contacts, partner directories, and supplied merchandise.</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="openAddSupplierModal()">
-                <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Add Supplier
-            </button>
+            <div class="page-header-actions">
+                <button type="button" class="btn btn-outline" onclick="openEmailSuppliersModal()" {{ $suppliers->isEmpty() ? 'disabled' : '' }}>
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> Email suppliers
+                </button>
+                <button type="button" class="btn btn-primary" onclick="openAddSupplierModal()">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Supplier
+                </button>
+            </div>
         </div>
         <div class="card">
             <div class="table-responsive">
@@ -573,6 +728,8 @@
                             <th>Supplier Name</th>
                             <th>Contact Email</th>
                             <th>Phone</th>
+                            <th>Store / Address</th>
+                            <th>Owner Contact</th>
                             <th>Supplied Items</th>
                             <th style="text-align: right;">Actions</th>
                         </tr>
@@ -583,6 +740,13 @@
                                 <td><strong>{{ $sup->name }}</strong></td>
                                 <td><a href="mailto:{{ $sup->email }}" style="color: var(--brand-600); text-decoration: none;">{{ $sup->email }}</a></td>
                                 <td>{{ $sup->phone }}</td>
+                                <td>{{ $sup->store_address ?: '—' }}</td>
+                                <td>
+                                    {{ $sup->owner_name ?: '—' }}
+                                    @if ($sup->owner_email || $sup->owner_phone)
+                                        <br><small>{{ $sup->owner_email ?: '' }}{{ $sup->owner_email && $sup->owner_phone ? ' · ' : '' }}{{ $sup->owner_phone ?: '' }}</small>
+                                    @endif
+                                </td>
                                 <td>{{ $sup->supplied_items }}</td>
                                 <td>
                                     <div class="actions-cell" style="justify-content: flex-end;">
@@ -593,6 +757,10 @@
                                                 'email' => $sup->email,
                                                 'phone' => $sup->phone,
                                                 'supplied_items' => $sup->supplied_items,
+                                                'store_address' => $sup->store_address,
+                                                'owner_name' => $sup->owner_name,
+                                                'owner_email' => $sup->owner_email,
+                                                'owner_phone' => $sup->owner_phone,
                                             ]) }})">
                                             <i class="fa-solid fa-pen-to-square"></i> Edit
                                         </button>
@@ -610,7 +778,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" style="text-align: center; color: var(--n-400); padding: 32px 14px;">
+                                <td colspan="7" style="text-align: center; color: var(--n-400); padding: 32px 14px;">
                                     <i class="fa-solid fa-truck" style="display: block; font-size: 24px; margin-bottom: 8px;" aria-hidden="true"></i>
                                     No suppliers registered yet. Click &ldquo;Add Supplier&rdquo; above to add your first vendor.
                                 </td>
@@ -706,15 +874,21 @@
             </div>
             <form method="POST" action="{{ route('settings.update') }}">
                 @csrf
-                <div class="form-grid" style="max-width: 680px; margin-bottom: 18px;">
+                <h3 class="settings-section-title">Account display</h3>
+                <p class="settings-section-copy">These details apply to your current signed-in session only.</p>
+                <div class="form-grid settings-form-grid">
                     <div class="form-group">
-                        <label for="settingAdminName">Workspace display name</label>
+                        <label for="settingAdminName">Your display name</label>
                         <input type="text" name="admin_name" id="settingAdminName" value="{{ session('admin_name', 'Administrator') }}" required>
                     </div>
                     <div class="form-group">
-                        <label for="settingAdminEmail">Workspace display email</label>
+                        <label for="settingAdminEmail">Your display email</label>
                         <input type="email" name="admin_email" id="settingAdminEmail" value="{{ session('admin_email', 'admin@inventory.local') }}" required>
                     </div>
+                </div>
+                <h3 class="settings-section-title settings-section-title-workspace">Workspace inventory defaults</h3>
+                <p class="settings-section-copy">Saved to Firestore and shared across signed-in sessions.</p>
+                <div class="form-grid settings-form-grid">
                     <div class="form-group">
                         <label for="currencySelect">Default Currency</label>
                         <select name="currency" id="currencySelect" required>
@@ -727,6 +901,12 @@
                     <div class="form-group">
                         <label for="lowStockThreshold">Default Low Stock Alert Threshold</label>
                         <input type="number" name="low_stock_threshold" id="lowStockThreshold" value="{{ $lowStockThreshold }}" min="1" max="1000" required>
+                        <small class="form-help">Applies across the workspace to products using the default reorder point. Early warning is 2× this value; critical stock is half the product reorder point.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="defaultLocation">Default Stock Location</label>
+                        <input type="text" name="default_location" id="defaultLocation" value="{{ $defaultLocation }}" maxlength="100" required>
+                        <small class="form-help">Used when new products are saved without a specific aisle, shelf, or bin.</small>
                     </div>
                 </div>
                 <button class="btn btn-primary" type="submit">
@@ -788,8 +968,13 @@
                             <input type="number" name="price" id="editProdPrice" step="0.01" min="0">
                         </div>
                         <div class="form-group">
+                            <input type="hidden" name="reorder_point_custom" value="0">
                             <label for="editProdReorderPoint">Reorder Point</label>
                             <input type="number" name="reorder_point" id="editProdReorderPoint" min="0">
+                            <label class="checkbox-label" for="editProdCustomReorderPoint">
+                                <input type="checkbox" name="reorder_point_custom" id="editProdCustomReorderPoint" value="1">
+                                Use a custom reorder point for this product
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -827,6 +1012,22 @@
                         <div class="form-group">
                             <label for="addSupplierPhone">Phone Number</label>
                             <input type="text" name="phone" id="addSupplierPhone" placeholder="+1 (555) 012-3456" required>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="addSupplierStoreAddress">Store / Business Address</label>
+                            <input type="text" name="store_address" id="addSupplierStoreAddress" maxlength="500" placeholder="Street, city, and delivery location">
+                        </div>
+                        <div class="form-group">
+                            <label for="addSupplierOwnerName">Owner Contact Name</label>
+                            <input type="text" name="owner_name" id="addSupplierOwnerName" maxlength="255" placeholder="Owner or primary contact">
+                        </div>
+                        <div class="form-group">
+                            <label for="addSupplierOwnerEmail">Owner Contact Email</label>
+                            <input type="email" name="owner_email" id="addSupplierOwnerEmail" maxlength="255" placeholder="owner@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="addSupplierOwnerPhone">Owner Contact Phone</label>
+                            <input type="text" name="owner_phone" id="addSupplierOwnerPhone" maxlength="50" placeholder="Direct contact number">
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1;">
                             <label for="addSupplierItems">Supplied Items / Product Lines</label>
@@ -871,6 +1072,22 @@
                             <input type="text" name="phone" id="editSupplierPhone" required>
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="editSupplierStoreAddress">Store / Business Address</label>
+                            <input type="text" name="store_address" id="editSupplierStoreAddress" maxlength="500">
+                        </div>
+                        <div class="form-group">
+                            <label for="editSupplierOwnerName">Owner Contact Name</label>
+                            <input type="text" name="owner_name" id="editSupplierOwnerName" maxlength="255">
+                        </div>
+                        <div class="form-group">
+                            <label for="editSupplierOwnerEmail">Owner Contact Email</label>
+                            <input type="email" name="owner_email" id="editSupplierOwnerEmail" maxlength="255">
+                        </div>
+                        <div class="form-group">
+                            <label for="editSupplierOwnerPhone">Owner Contact Phone</label>
+                            <input type="text" name="owner_phone" id="editSupplierOwnerPhone" maxlength="50">
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
                             <label for="editSupplierItems">Supplied Items</label>
                             <input type="text" name="supplied_items" id="editSupplierItems" required>
                         </div>
@@ -886,6 +1103,163 @@
         </div>
     </div>
 
+    <div class="modal" id="stockInModal" role="dialog" aria-modal="true" aria-labelledby="stockInModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="stockInModalTitle"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Record stock received</h3>
+                <button type="button" class="modal-close" onclick="closeStockInModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <form method="POST" action="{{ route('stock.in') }}">
+                @csrf
+                <div class="modal-body">
+                    <input type="hidden" name="purchase_order_id" id="stockInPurchaseOrderId" value="{{ old('purchase_order_id') }}">
+                    <div class="form-group stock-scan-field">
+                        <label for="stockInBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                        <div class="stock-scan-row">
+                            <input type="text" id="stockInBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                            <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockInBarcodeScan">
+                                <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
+                            </button>
+                            <span class="scan-status" id="stockInScanStatus" aria-live="polite"></span>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="stockInSku">Product</label>
+                            <select name="sku" id="stockInSku" required>
+                                <option value="" disabled selected>Select a product to receive...</option>
+                                @foreach ($products as $p)
+                                    <option value="{{ $p->sku }}" {{ old('sku') === $p->sku ? 'selected' : '' }}>
+                                        {{ $p->sku }} — {{ $p->name }} (Current: {{ $p->quantity }} pcs)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="stockInQty">Quantity Received</label>
+                            <input type="number" name="quantity" id="stockInQty" min="1" value="{{ old('quantity') }}" placeholder="e.g. 50" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockInNotes">Supplier / PO reference and receiving notes</label>
+                        <textarea name="notes" id="stockInNotes" maxlength="255" rows="3" placeholder="e.g. Supplier shipment PO-8841">{{ old('notes') }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeStockInModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Record receipt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="reorderModal" role="dialog" aria-modal="true" aria-labelledby="reorderModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="reorderModalTitle"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Create purchase order</h3>
+                <button type="button" class="modal-close" onclick="closeReorderModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <form id="reorderForm" method="POST" action="">
+                @csrf
+                <div class="modal-body">
+                    <p class="purchase-order-product" id="reorderProductName"></p>
+                    <p class="purchase-order-supplier">Supplier: <strong id="reorderSupplierName"></strong></p>
+                    <p class="form-help" id="reorderInventorySummary"></p>
+                    <div class="form-group">
+                        <label for="reorderQuantity">Custom order quantity</label>
+                        <input type="number" name="quantity" id="reorderQuantity" min="1" max="1000000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reorderNotes">Order notes (optional)</label>
+                        <textarea name="notes" id="reorderNotes" maxlength="1000" rows="3" placeholder="Delivery date, packaging, or special instructions"></textarea>
+                    </div>
+                    <p class="form-help">Creating an order does not change stock levels. Record a Stock In transaction when the delivery arrives.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeReorderModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Save purchase order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="emailSuppliersModal" role="dialog" aria-modal="true" aria-labelledby="emailSuppliersModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="emailSuppliersModalTitle"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email suppliers</h3>
+                <button type="button" class="modal-close" onclick="closeEmailSuppliersModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <form method="POST" action="{{ route('suppliers.email') }}">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="emailRecipientMode">Recipients</label>
+                        <select name="send_to_all" id="emailRecipientMode">
+                            <option value="1">All suppliers</option>
+                            <option value="0">Selected suppliers</option>
+                        </select>
+                    </div>
+                    <fieldset class="supplier-email-choices" id="emailSupplierChoices" hidden>
+                        <legend>Select suppliers (each receives a separate email)</legend>
+                        @foreach ($suppliers as $supplier)
+                            @if ($supplier->email)
+                                <label class="supplier-email-choice">
+                                    <input type="checkbox" name="supplier_ids[]" value="{{ $supplier->id }}">
+                                    <span>{{ $supplier->name }} <small>{{ $supplier->email }}</small></span>
+                                </label>
+                            @endif
+                        @endforeach
+                    </fieldset>
+                    <div class="form-group">
+                        <label for="emailSubject">Subject</label>
+                        <input type="text" name="subject" id="emailSubject" maxlength="255" value="{{ old('subject') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emailBody">Message</label>
+                        <textarea name="body" id="emailBody" rows="7" maxlength="5000" required>{{ old('body') }}</textarea>
+                    </div>
+                    <p class="form-help">Messages are delivered individually, so supplier email addresses are not shared with other recipients.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeEmailSuppliersModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="criticalStockModal" role="dialog" aria-modal="true" aria-labelledby="criticalStockModalTitle"
+        data-auto-open="{{ ($activePage ?? '') === 'dashboard' && $criticalStockCount > 0 ? 'true' : 'false' }}">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="criticalStockModalTitle"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Critical stock needs attention</h3>
+                <button type="button" class="modal-close" onclick="closeCriticalStockModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>{{ $criticalStockCount }} product(s) have reached half their reorder point or less. Restock promptly to avoid running out.</p>
+                <ul class="critical-stock-list">
+                    @foreach ($criticalStockProducts as $product)
+                        <li>
+                            <span><strong>{{ $product->name }}</strong> — {{ number_format($product->quantity) }} pcs left</span>
+                            @if ($product->supplier)
+                                <button type="button" class="btn-sm btn-outline"
+                                    onclick="closeCriticalStockModal(); openReorderModal(@js(['id' => $product->id, 'name' => $product->name, 'sku' => $product->sku, 'quantity' => $product->quantity, 'reorder_point' => $product->reorder_point, 'supplier' => $product->supplier->name]))">
+                                    Create restock order
+                                </button>
+                            @else
+                                <button type="button" class="btn-sm btn-outline" onclick="closeCriticalStockModal(); showPage('products')">Assign supplier first</button>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeCriticalStockModal()">Dismiss</button>
+                <button type="button" class="btn btn-primary" onclick="closeCriticalStockModal(); showPage('low-stock')">View restock actions</button>
+            </div>
+        </div>
+    </div>
+
     <dialog class="barcode-dialog" id="barcodeDialog" aria-labelledby="barcodeDialogTitle">
         <div class="barcode-dialog-head">
             <div><p class="barcode-dialog-kicker">PRODUCT LABEL</p><h2 id="barcodeDialogTitle">Barcode label</h2></div>
@@ -897,6 +1271,33 @@
             <code id="barcodeLabelSku"></code>
         </div>
         <div class="barcode-dialog-actions"><button type="button" class="btn btn-outline" id="cancelBarcodeDialog">Close</button><button type="button" class="btn btn-primary" id="printBarcodeBtn"><i class="fa-solid fa-print" aria-hidden="true"></i> Print label</button></div>
+    </dialog>
+
+    <dialog class="camera-scanner-dialog" id="cameraScannerDialog" aria-labelledby="cameraScannerTitle">
+        <div class="camera-scanner-content">
+            <div class="camera-scanner-header">
+                <div>
+                    <p class="barcode-dialog-kicker">BARCODE SCANNER</p>
+                    <h2 id="cameraScannerTitle">Scan product barcode</h2>
+                </div>
+                <button type="button" class="modal-close" id="closeCameraScanner" aria-label="Close camera scanner">&times;</button>
+            </div>
+            <label class="camera-device-field" for="cameraScannerDevice" hidden>
+                Camera
+                <select id="cameraScannerDevice"></select>
+            </label>
+            <div class="camera-video-frame">
+                <video id="cameraScannerVideo" autoplay playsinline muted></video>
+                <span class="camera-scan-guide" aria-hidden="true"></span>
+            </div>
+            <p class="camera-scanner-status" id="cameraScannerStatus" role="status" aria-live="polite">
+                Allow camera access and hold a barcode inside the frame.
+            </p>
+            <p class="form-help">Camera access requires HTTPS (or localhost). You can also use a handheld scanner or enter the SKU.</p>
+            <div class="camera-scanner-actions">
+                <button type="button" class="btn btn-outline" id="cancelCameraScanner">Close scanner</button>
+            </div>
+        </div>
     </dialog>
 
 @endsection

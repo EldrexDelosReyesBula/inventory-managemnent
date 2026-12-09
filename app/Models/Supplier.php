@@ -45,6 +45,10 @@ class Supplier extends Model
         'email',
         'phone',
         'supplied_items',
+        'store_address',
+        'owner_name',
+        'owner_email',
+        'owner_phone',
     ];
 
     /**

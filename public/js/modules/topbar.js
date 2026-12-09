@@ -109,7 +109,7 @@ async function loadNotifications() {
 
         data.notifications.forEach(/** @param {Object} n */ (n) => {
             const item = document.createElement('div');
-            item.className = 'notif-item';
+            item.className = n.read_at ? 'notif-item is-read' : 'notif-item';
             item.setAttribute('role', 'listitem');
             item.setAttribute('tabindex', '0');
 
@@ -137,6 +137,39 @@ async function loadNotifications() {
                     <p class="notif-body">${escapeHtml(n.body)}</p>
                     <p class="notif-time">${relativeTime(n.time)}</p>
                 </div>`;
+
+            if (n.id && !n.read_at) {
+                const markRead = document.createElement('button');
+                markRead.type = 'button';
+                markRead.className = 'notif-mark-read';
+                markRead.textContent = 'Mark read';
+                markRead.setAttribute('aria-label', `Mark notification as read: ${n.title}`);
+                markRead.addEventListener('click', async (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    markRead.disabled = true;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                        const response = await fetch(`/api/notifications/${encodeURIComponent(n.id)}/read`, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': token,
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        await response.json();
+                        await loadNotifications();
+                    } catch (error) {
+                        markRead.disabled = false;
+                        markRead.textContent = 'Retry';
+                        markRead.setAttribute('aria-label', `Mark notification as read failed: ${n.title}. Retry.`);
+                        console.warn('[topbar] Could not mark notification as read:', error);
+                    }
+                });
+                item.appendChild(markRead);
+            }
 
             list.appendChild(item);
         });

@@ -53,6 +53,7 @@ class Product extends Model
         'location',
         'quantity',
         'reorder_point',
+        'reorder_point_custom',
         'price',
     ];
 
@@ -67,6 +68,7 @@ class Product extends Model
             'supplier_id'   => 'string',
             'quantity'      => 'integer',
             'reorder_point' => 'integer',
+            'reorder_point_custom' => 'boolean',
             'price'         => 'decimal:2',
         ];
     }
@@ -103,6 +105,16 @@ class Product extends Model
         return $this->quantity <= $this->reorder_point;
     }
 
+    public function isCriticalStock(): bool
+    {
+        return $this->quantity <= (int) ($this->critical_stock_threshold ?? max(1, intdiv($this->reorder_point, 2)));
+    }
+
+    public function isApproachingLowStock(): bool
+    {
+        return ! $this->isLowStock() && $this->quantity <= $this->reorder_point * 2;
+    }
+
     /**
      * Accessor para sa status badge sa UI:
      * - 'Out of Stock' kung zero o negative
@@ -113,14 +125,27 @@ class Product extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        if ($this->quantity <= 0) {
-            return 'Out of Stock';
+        if ($this->isCriticalStock()) {
+            return $this->quantity <= 0 ? 'Out of Stock' : 'Insufficient Stock';
         }
 
         if ($this->isLowStock()) {
             return 'Low Stock';
         }
 
+        if ($this->isApproachingLowStock()) {
+            return 'Approaching Reorder';
+        }
+
         return 'In Stock';
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        if ($this->isCriticalStock()) {
+            return 'badge-danger';
+        }
+
+        return $this->isLowStock() || $this->isApproachingLowStock() ? 'badge-warning' : 'badge-success';
     }
 }

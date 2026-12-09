@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use DateTimeInterface;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -28,7 +29,10 @@ class FirestoreStore
             $response = $this->request()->get($url, ['pageSize' => 1000] + (isset($pageToken) ? ['pageToken' => $pageToken] : []))->throw()->json();
             foreach ($response['documents'] ?? [] as $document) {
                 $id = basename($document['name']);
-                $documents[] = ['id' => $id] + $this->decodeFields($document['fields'] ?? []);
+                $documents[] = [
+                    'id' => $id,
+                    '__firestore_update_time' => $document['updateTime'] ?? null,
+                ] + $this->decodeFields($document['fields'] ?? []);
             }
             $pageToken = $response['nextPageToken'] ?? null;
         } while ($pageToken);
@@ -44,7 +48,10 @@ class FirestoreStore
         }
         $document->throw();
 
-        return ['id' => basename($document['name'])] + $this->decodeFields($document['fields'] ?? []);
+        return [
+            'id' => basename($document['name']),
+            '__firestore_update_time' => $document['updateTime'] ?? null,
+        ] + $this->decodeFields($document['fields'] ?? []);
     }
 
     public function create(string $collection, array $data, ?string $id = null): array
@@ -72,7 +79,12 @@ class FirestoreStore
     }
 
     /** Atomically updates stock and appends its audit movement. */
-    public function recordMovement(array $product, array $movement): void
+    public function recordMovement(
+        array $product,
+        array $movement,
+        ?array $purchaseOrderUpdate = null,
+        ?array $notification = null
+    ): void
     {
         $document = $this->request()->get($this->root().'/products/'.rawurlencode((string) $product['id']))->throw()->json();
         $productName = $document['name'];
@@ -80,14 +92,42 @@ class FirestoreStore
         $movementName = $this->documentName('stock_movements', $movementId);
         $writes = [
             [
-                'update' => ['name' => $productName, 'fields' => $this->encodeFields(collect($product)->except('id')->all())],
-                'currentDocument' => ['updateTime' => $document['updateTime']],
+                'update' => ['name' => $productName, 'fields' => $this->encodeFields(
+                    collect($product)->except(['id', '__firestore_update_time'])->all()
+                )],
+                'currentDocument' => [
+                    'updateTime' => $product['__firestore_update_time'] ?? $document['updateTime'],
+                ],
             ],
             [
                 'update' => ['name' => $movementName, 'fields' => $this->encodeFields($movement)],
                 'currentDocument' => ['exists' => false],
             ],
         ];
+        if ($purchaseOrderUpdate !== null) {
+            $orderDocument = $this->request()->get(
+                $this->root().'/purchase_orders/'.rawurlencode((string) $purchaseOrderUpdate['id'])
+            )->throw()->json();
+            $writes[] = [
+                'update' => [
+                    'name' => $orderDocument['name'],
+                    'fields' => $this->encodeFields($purchaseOrderUpdate['fields']),
+                ],
+                'currentDocument' => [
+                    'updateTime' => $purchaseOrderUpdate['expected_update_time'] ?? $orderDocument['updateTime'],
+                ],
+            ];
+        }
+        if ($notification !== null) {
+            $notification['movement_id'] = $movementId;
+            $writes[] = [
+                'update' => [
+                    'name' => $this->documentName('notifications', (string) Str::uuid()),
+                    'fields' => $this->encodeFields($notification),
+                ],
+                'currentDocument' => ['exists' => false],
+            ];
+        }
         $this->request()->post($this->root().':commit', ['writes' => $writes])->throw();
     }
 
@@ -110,10 +150,18 @@ class FirestoreStore
         if (! $configured) {
             return null;
         }
-        $raw = is_file($configured) ? file_get_contents($configured) : $configured;
+        $raw = str_starts_with(ltrim($configured), '{')
+            ? $configured
+            : (is_file($configured) ? file_get_contents($configured) : null);
+        if (! is_string($raw)) {
+            throw new RuntimeException('FIREBASE_CREDENTIALS could not be read as a file or JSON string.');
+        }
         $credentials = json_decode($raw, true);
+        if (! is_array($credentials)) {
+            throw new RuntimeException('FIREBASE_CREDENTIALS must contain valid service-account JSON.');
+        }
 
-        return is_array($credentials) ? $credentials : null;
+        return $credentials;
     }
 
     private function accessToken(): string
@@ -160,12 +208,31 @@ class FirestoreStore
     {
         $encoded = [];
         foreach ($fields as $key => $value) {
-            if (is_int($value) || is_float($value)) {
-                $encoded[$key] = is_int($value) ? ['integerValue' => (string) $value] : ['doubleValue' => $value];
+            if ($value instanceof FirestoreValue) {
+                $encoded[$key] = match ($value->type) {
+                    'reference' => ['referenceValue' => $value->value],
+                    'geo_point' => ['geoPointValue' => $value->value],
+                    'bytes' => ['bytesValue' => base64_encode($value->value)],
+                };
+            } elseif ($value instanceof DateTimeInterface) {
+                $encoded[$key] = ['timestampValue' => $value->format('Y-m-d\TH:i:s.uP')];
+            } elseif (is_int($value)) {
+                $encoded[$key] = ['integerValue' => (string) $value];
+            } elseif (is_float($value)) {
+                $encoded[$key] = ['doubleValue' => $value];
             } elseif (is_bool($value)) {
                 $encoded[$key] = ['booleanValue' => $value];
             } elseif (is_array($value)) {
-                $encoded[$key] = ['mapValue' => ['fields' => $this->encodeFields($value)]];
+                if (array_is_list($value)) {
+                    $encoded[$key] = ['arrayValue' => [
+                        'values' => array_map(
+                            fn ($item) => $this->encodeFields(['value' => $item])['value'],
+                            $value
+                        ),
+                    ]];
+                } else {
+                    $encoded[$key] = ['mapValue' => ['fields' => $this->encodeFields($value)]];
+                }
             } elseif ($value === null) {
                 $encoded[$key] = ['nullValue' => null];
             } else {
@@ -187,8 +254,17 @@ class FirestoreStore
                 array_key_exists('booleanValue', $field) => (bool) $field['booleanValue'],
                 array_key_exists('nullValue', $field) => null,
                 isset($field['mapValue']['fields']) => $this->decodeFields($field['mapValue']['fields']),
-                isset($field['arrayValue']['values']) => array_map(fn ($item) => $this->decodeFields(['item' => $item])['item'], $field['arrayValue']['values']),
+                isset($field['arrayValue']['values']) => array_map(
+                    fn ($item) => $this->decodeFields(['value' => $item])['value'],
+                    $field['arrayValue']['values']
+                ),
                 array_key_exists('timestampValue', $field) => $field['timestampValue'],
+                array_key_exists('referenceValue', $field) => $field['referenceValue'],
+                isset($field['geoPointValue']) => [
+                    'latitude' => (float) $field['geoPointValue']['latitude'],
+                    'longitude' => (float) $field['geoPointValue']['longitude'],
+                ],
+                array_key_exists('bytesValue', $field) => base64_decode($field['bytesValue'], true),
                 default => null,
             };
         }

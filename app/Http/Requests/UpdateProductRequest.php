@@ -40,6 +40,7 @@ class UpdateProductRequest extends FormRequest
             'location'      => ['nullable', 'string', 'max:100'],
             'quantity'      => ['required', 'integer', 'min:0'],
             'reorder_point' => ['nullable', 'integer', 'min:0'],
+            'reorder_point_custom' => ['nullable', 'boolean'],
             'price'         => ['nullable', 'numeric', 'min:0'],
         ];
     }

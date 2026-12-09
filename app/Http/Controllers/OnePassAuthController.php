@@ -74,6 +74,7 @@ class OnePassAuthController extends Controller
                 'sub' => (string) $profile['sub'],
                 'name' => $profile['name'] ?? $profile['nickname'] ?? 'ICS member',
                 'email' => $profile['email'] ?? '',
+                'picture' => $this->profilePicture($profile['picture'] ?? $profile['photo_url'] ?? null),
             ]);
             $request->session()->put('admin_name', $profile['name'] ?? $profile['nickname'] ?? 'ICS member');
             $request->session()->put('admin_email', $profile['email'] ?? '');
@@ -92,5 +93,14 @@ class OnePassAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('success', 'You have been signed out.');
+    }
+
+    private function profilePicture(mixed $picture): ?string
+    {
+        if (! is_string($picture) || ! filter_var($picture, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        return parse_url($picture, PHP_URL_SCHEME) === 'https' ? $picture : null;
     }
 }

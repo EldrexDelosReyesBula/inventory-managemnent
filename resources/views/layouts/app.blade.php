@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#8c1d27">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/ics-logo.svg') }}">
     <title>@yield('title', 'Stockroom · Inventory')</title>
 
     {{-- Iconography & Typography --}}
@@ -46,6 +47,7 @@
 
     {{-- Modular Application Script --}}
     <script src="{{ asset('js/vendor/JsBarcode.all.min.js') }}"></script>
+    @vite('resources/js/hardware-scanner.js')
     <script type="module" src="{{ asset('js/script.js') }}"></script>
     @stack('scripts')
 

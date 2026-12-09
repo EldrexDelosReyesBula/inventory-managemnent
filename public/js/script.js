@@ -9,7 +9,7 @@ import { showPage, updateNavActiveStates, inventorySubPages } from './modules/na
 import { openSidebar, closeSidebar, toggleSideInventory } from './modules/sidebar.js';
 import { initGlobalListeners } from './modules/events.js';
 import { openEditProductModal, closeEditProductModal, filterProductsTable, initProductManager } from './modules/product-manager.js';
-import { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, initSupplierManager } from './modules/supplier-manager.js';
+import { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, openEmailSuppliersModal, closeEmailSuppliersModal, openReorderModal, closeReorderModal, openStockInModal, closeStockInModal, closeCriticalStockModal, initSupplierManager } from './modules/supplier-manager.js';
 import { initTopbar, toggleNotifPanel, closeNotifPanel, toggleProfilePanel, closeProfilePanel } from './modules/topbar.js';
 
 // ---- Window globals for Blade template inline handlers ----
@@ -26,6 +26,13 @@ window.openAddSupplierModal   = openAddSupplierModal;
 window.closeAddSupplierModal  = closeAddSupplierModal;
 window.openEditSupplierModal  = openEditSupplierModal;
 window.closeEditSupplierModal = closeEditSupplierModal;
+window.openEmailSuppliersModal = openEmailSuppliersModal;
+window.closeEmailSuppliersModal = closeEmailSuppliersModal;
+window.openReorderModal = openReorderModal;
+window.closeReorderModal = closeReorderModal;
+window.openStockInModal = openStockInModal;
+window.closeStockInModal = closeStockInModal;
+window.closeCriticalStockModal = closeCriticalStockModal;
 window.toggleNotifPanel       = toggleNotifPanel;
 window.closeNotifPanel        = closeNotifPanel;
 window.toggleProfilePanel     = toggleProfilePanel;
@@ -58,6 +65,7 @@ export {
     closeAddSupplierModal,
     openEditSupplierModal,
     closeEditSupplierModal,
+    closeCriticalStockModal,
     toggleNotifPanel,
     closeNotifPanel,
     toggleProfilePanel,

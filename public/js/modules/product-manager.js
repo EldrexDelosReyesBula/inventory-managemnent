@@ -127,6 +127,7 @@ function initBarcodeAutomation() {
 
     const stockScanners = [
         ['stockInBarcodeScan', 'stockInSku', 'stockInQty', 'stockInScanStatus'],
+        ['stockInPageBarcodeScan', 'stockInPageSku', 'stockInPageQty', 'stockInPageScanStatus'],
         ['stockOutBarcodeScan', 'stockOutSku', 'stockOutQty', 'stockOutScanStatus'],
     ];
     stockScanners.forEach(([scannerId, selectId, quantityId, statusId]) => {
@@ -148,9 +149,28 @@ function initBarcodeAutomation() {
                 return;
             }
             select.value = option.value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
             if (status) status.textContent = `Selected ${option.textContent?.trim() || option.value}`;
             document.getElementById(quantityId)?.focus();
         });
+    });
+
+    const pagePurchaseOrder = /** @type {HTMLSelectElement|null} */ (document.getElementById('stockInPagePurchaseOrder'));
+    const pageProduct = /** @type {HTMLSelectElement|null} */ (document.getElementById('stockInPageSku'));
+    const pageQuantity = /** @type {HTMLInputElement|null} */ (document.getElementById('stockInPageQty'));
+    const pageNotes = /** @type {HTMLTextAreaElement|null} */ (document.getElementById('stockInPageNotes'));
+    pagePurchaseOrder?.addEventListener('change', () => {
+        const order = pagePurchaseOrder.selectedOptions[0];
+        if (!order?.value) return;
+        if (pageProduct) pageProduct.value = order.dataset.sku || '';
+        if (pageQuantity) pageQuantity.value = order.dataset.remaining || '';
+        if (pageNotes) pageNotes.value = `Purchase order ${order.value}`;
+    });
+    pageProduct?.addEventListener('change', () => {
+        const order = pagePurchaseOrder?.selectedOptions[0];
+        if (order?.value && order.dataset.sku !== pageProduct.value && pagePurchaseOrder) {
+            pagePurchaseOrder.value = '';
+        }
     });
 }
 
@@ -209,6 +229,10 @@ export function openEditProductModal(product) {
     setVal('editProdQty', product.quantity);
     setVal('editProdReorderPoint', product.reorder_point);
     setVal('editProdPrice', product.price);
+    const customReorderPoint = /** @type {HTMLInputElement|null} */ (document.getElementById('editProdCustomReorderPoint'));
+    const reorderPointInput = /** @type {HTMLInputElement|null} */ (document.getElementById('editProdReorderPoint'));
+    if (customReorderPoint) customReorderPoint.checked = Boolean(product.reorder_point_custom);
+    if (reorderPointInput) reorderPointInput.disabled = !customReorderPoint?.checked;
 
     modal.classList.add('show');
 }
@@ -240,6 +264,12 @@ export function initProductManager() {
     if (categorySelect) {
         categorySelect.addEventListener('change', filterProductsTable);
     }
+
+    const customReorderPoint = document.getElementById('editProdCustomReorderPoint');
+    const reorderPointInput = /** @type {HTMLInputElement|null} */ (document.getElementById('editProdReorderPoint'));
+    customReorderPoint?.addEventListener('change', () => {
+        if (reorderPointInput) reorderPointInput.disabled = !customReorderPoint.checked;
+    });
     document.getElementById('exportProductsBtn')?.addEventListener('click', exportVisibleProducts);
     initBarcodeAutomation();
 

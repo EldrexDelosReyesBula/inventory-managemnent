@@ -1,7 +1,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
     <div class="sidebar-header">
         <button class="sidebar-brand" type="button" onclick="showPage('dashboard')" aria-label="Stockroom dashboard">
-            <span class="sidebar-brand-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+            <span class="sidebar-brand-icon"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="42" height="42"></span>
             <span class="sidebar-brand-copy"><strong>Stockroom</strong><small>INVENTORY WORKSPACE</small></span>
         </button>
         <button class="sidebar-close-btn" type="button" onclick="closeSidebar()" aria-label="Close navigation"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -14,14 +14,15 @@
         </button>
 
         <div class="side-group">
-            <button type="button" class="side-link side-link-toggle {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'active' : '' }}" id="sideInventoryToggle" onclick="toggleSideInventory()" aria-expanded="{{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'true' : 'false' }}" aria-controls="sideInventory">
+            <button type="button" class="side-link side-link-toggle {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock', 'purchase-orders']) ? 'active' : '' }}" id="sideInventoryToggle" onclick="toggleSideInventory()" aria-expanded="{{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock', 'purchase-orders']) ? 'true' : 'false' }}" aria-controls="sideInventory">
                 <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span class="side-link-label">Inventory</span><i class="fa-solid fa-chevron-down side-arrow" id="sideArrow" aria-hidden="true"></i>
             </button>
-            <div class="side-dropdown {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock']) ? 'show' : '' }}" id="sideInventory">
+            <div class="side-dropdown {{ in_array(($activePage ?? ''), ['inventory', 'products', 'stock', 'inventory-management', 'low-stock', 'purchase-orders']) ? 'show' : '' }}" id="sideInventory">
                 <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory' ? 'active' : '' }}" data-page="inventory" onclick="showPage('inventory'); closeSidebar();"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Overview</span></button>
                 <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'products' ? 'active' : '' }}" data-page="products" onclick="showPage('products'); closeSidebar();"><i class="fa-solid fa-tag" aria-hidden="true"></i><span>Products</span></button>
                 <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'stock' ? 'active' : '' }}" data-page="stock" onclick="showPage('stock'); closeSidebar();"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Stock levels</span></button>
                 <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'low-stock' ? 'active' : '' }}" data-page="low-stock" onclick="showPage('low-stock'); closeSidebar();"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Low stock</span><span class="nav-alert-dot" aria-hidden="true"></span></button>
+                <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'purchase-orders' ? 'active' : '' }}" data-page="purchase-orders" onclick="showPage('purchase-orders'); closeSidebar();"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>Purchase orders</span></button>
                 <button type="button" class="side-sub-link {{ ($activePage ?? '') === 'inventory-management' ? 'active' : '' }}" data-page="inventory-management" onclick="showPage('inventory-management'); closeSidebar();"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Management</span></button>
             </div>
         </div>

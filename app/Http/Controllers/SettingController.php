@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FirestoreStore;
+use App\Services\InventorySettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 /**
  * Class SettingController
  *
- * Manages inventory system preferences including currency and low-stock thresholds.
+ * Manages workspace-wide inventory preferences and the current user's display identity.
  */
 class SettingController extends Controller
 {
@@ -22,22 +25,25 @@ class SettingController extends Controller
     }
 
     /**
-     * Update system preferences in session storage.
+     * Persist shared inventory preferences and keep account display details in session.
      */
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, FirestoreStore $firestore, InventorySettings $settings): RedirectResponse
     {
         $validated = $request->validate([
             'admin_name' => ['nullable', 'string', 'max:100'],
             'admin_email' => ['nullable', 'email', 'max:255'],
-            'currency' => ['required', 'string', 'max:20'],
+            'currency' => ['required', Rule::in(['USD ($)', 'EUR (€)', 'GBP (£)', 'PHP (₱)'])],
             'low_stock_threshold' => ['required', 'integer', 'min:1', 'max:1000'],
+            'default_location' => ['required', 'string', 'max:100'],
         ]);
 
-        $updates = [
-            'inventory_currency' => $validated['currency'],
-            'inventory_low_stock_threshold' => (int) $validated['low_stock_threshold'],
-        ];
+        $settings->save($firestore, [
+            'currency' => $validated['currency'],
+            'low_stock_threshold' => (int) $validated['low_stock_threshold'],
+            'default_location' => trim($validated['default_location']),
+        ]);
 
+        $updates = [];
         if (!empty($validated['admin_name'])) {
             $updates['admin_name'] = $validated['admin_name'];
         }

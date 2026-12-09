@@ -31,6 +31,7 @@ class RecordStockInRequest extends FormRequest
             'sku' => ['required', 'string', 'max:50'],
             'quantity' => ['required', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:255'],
+            'purchase_order_id' => ['nullable', 'string', 'max:128'],
         ];
     }
 

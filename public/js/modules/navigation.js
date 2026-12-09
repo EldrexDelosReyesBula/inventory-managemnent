@@ -17,6 +17,7 @@ const PAGE_TITLES = {
     'stock-out':          'Stock Out',
     'inventory-management': 'Inventory Management',
     'low-stock':          'Low Stock Alerts',
+    'purchase-orders':    'Purchase Orders',
     'add-product':        'Add Product',
     suppliers:            'Suppliers',
     reports:              'Reports',
@@ -33,6 +34,7 @@ export const inventorySubPages = [
     'stock',
     'inventory-management',
     'low-stock',
+    'purchase-orders',
 ];
 const inventoryPages = [...inventorySubPages, 'stock-in', 'stock-out'];
 

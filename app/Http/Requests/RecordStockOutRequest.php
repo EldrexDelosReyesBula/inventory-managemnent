@@ -30,7 +30,9 @@ class RecordStockOutRequest extends FormRequest
         return [
             'sku' => ['required', 'string', 'max:50'],
             'quantity' => ['required', 'integer', 'min:1'],
-            'notes' => ['nullable', 'string', 'max:255'],
+            'dispatch_to' => ['nullable', 'string', 'max:255'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -43,6 +45,9 @@ class RecordStockOutRequest extends FormRequest
     {
         return [
             'sku.exists' => 'The specified product SKU was not found in the inventory.',
+            'dispatch_to.max' => 'The dispatch destination must be 255 characters or fewer.',
+            'reference.max' => 'The dispatch reference must be 100 characters or fewer.',
+            'notes.max' => 'Dispatch notes must be 1,000 characters or fewer.',
         ];
     }
 }

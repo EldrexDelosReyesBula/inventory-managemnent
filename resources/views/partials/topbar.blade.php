@@ -16,6 +16,10 @@
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
+    <button class="topbar-mobile-brand" type="button" onclick="showPage('dashboard')" aria-label="Stockroom dashboard">
+        <img src="{{ asset('images/ics-logo.svg') }}" alt="" width="32" height="32">
+    </button>
+
     {{-- Current page title --}}
     <div class="topbar-title" id="topbarTitle">Dashboard</div>
 
@@ -54,7 +58,7 @@
 
                 <div class="dropdown-panel-footer">
                     <button class="notif-view-all" onclick="showPage('low-stock'); closeNotifPanel();">
-                        View all low stock alerts
+                        View inventory alerts
                     </button>
                 </div>
             </div>
@@ -70,7 +74,11 @@
                     aria-controls="profilePanel"
                     onclick="toggleProfilePanel()">
                 <div class="topbar-avatar" aria-hidden="true">
-                    <i class="fa-solid fa-user"></i>
+                        @if (session('onepass_user.picture'))
+                            <img src="{{ session('onepass_user.picture') }}" alt="" referrerpolicy="no-referrer">
+                        @else
+                            <i class="fa-solid fa-user"></i>
+                        @endif
                 </div>
                 <span class="topbar-profile-name">{{ session('admin_name', 'ICS member') }}</span>
                 <i class="fa-solid fa-chevron-down topbar-profile-caret" aria-hidden="true"></i>
@@ -88,7 +96,11 @@
                 {{-- OnePass identity --}}
                 <div class="profile-info">
                     <div class="profile-avatar-lg" aria-hidden="true">
-                        <i class="fa-solid fa-user-shield"></i>
+                        @if (session('onepass_user.picture'))
+                            <img src="{{ session('onepass_user.picture') }}" alt="" referrerpolicy="no-referrer">
+                        @else
+                            <i class="fa-solid fa-user-shield"></i>
+                        @endif
                     </div>
                     <div class="profile-details">
                         <p class="profile-name">{{ session('admin_name', 'ICS member') }}</p>

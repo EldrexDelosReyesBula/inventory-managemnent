@@ -8,6 +8,7 @@ use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Services\FirestoreStore;
+use App\Services\InventorySettings;
 use Carbon\Carbon;
 
 /**
@@ -52,6 +53,11 @@ class InventoryController extends Controller
         return $this->renderView($request, 'inventory');
     }
 
+    public function purchaseOrders(Request $request): View
+    {
+        return $this->renderView($request, 'purchase-orders');
+    }
+
     /**
      * Helper Method: Naglo-load ng real dynamic datasets mula sa Firestore
      * at ipinapasa ang mga ito sa Blade template para ma-render sa UI.
@@ -63,6 +69,10 @@ class InventoryController extends Controller
     public function renderView(Request $request, string $activePage = 'dashboard', ?FirestoreStore $firestore = null): View
     {
         $firestore ??= app(FirestoreStore::class);
+        $inventorySettings = app(InventorySettings::class);
+        $workspaceSettings = $inventorySettings->get($firestore);
+        $currency = $workspaceSettings['currency'];
+        $lowStockThreshold = $workspaceSettings['low_stock_threshold'];
         $suppliers = collect($firestore->all('suppliers'))->map(function (array $row): Supplier {
             $supplier = new Supplier();
             $supplier->forceFill($row);
@@ -70,7 +80,12 @@ class InventoryController extends Controller
             return $supplier;
         });
         $supplierById = $suppliers->keyBy(fn (Supplier $supplier) => (string) $supplier->id);
-        $products = collect($firestore->all('products'))->map(function (array $row) use ($supplierById): Product {
+        $products = collect($firestore->all('products'))->map(function (array $row) use ($supplierById, $inventorySettings, $lowStockThreshold): Product {
+            $row['reorder_point_custom'] = array_key_exists('reorder_point_custom', $row)
+                ? (bool) $row['reorder_point_custom']
+                : (int) ($row['reorder_point'] ?? 10) !== 10;
+            $row['reorder_point'] = $inventorySettings->reorderPoint($row, $lowStockThreshold);
+            $row['critical_stock_threshold'] = $inventorySettings->criticalThreshold($row['reorder_point']);
             $product = new Product();
             $product->forceFill($row);
             $product->setAttribute('id', $row['id']);
@@ -86,6 +101,10 @@ class InventoryController extends Controller
         // Hanapin ang mga produktong mababa na sa safety threshold (low stock)
         $lowStockProducts = $products->filter(fn (Product $p) => $p->isLowStock());
         $lowStockCount = $lowStockProducts->count();
+        $criticalStockProducts = $products->filter(fn (Product $p) => $p->isCriticalStock())->values();
+        $nearStockProducts = $products->filter(fn (Product $p) => ! $p->isLowStock() && $p->quantity <= $p->reorder_point * 2)->values();
+        $attentionProducts = $products->filter(fn (Product $p) => $p->quantity <= $p->reorder_point * 2)
+            ->sortBy('quantity')->values();
 
         // Bilang ng mga pumasok na units ngayong araw
         $movements = collect($firestore->all('stock_movements'))->map(function (array $row) use ($products): StockMovement {
@@ -95,22 +114,21 @@ class InventoryController extends Controller
             $movement->setRelation('product', $products->firstWhere('id', $row['product_id'] ?? null));
             return $movement;
         })->sortByDesc('created_at')->values();
+        $purchaseOrders = collect($firestore->all('purchase_orders'))
+            ->sortByDesc('created_at')
+            ->values();
         $stockInToday = $movements->filter(fn (StockMovement $movement) => $movement->type === 'in'
             && $movement->created_at && Carbon::parse($movement->created_at)->isToday())->sum('quantity');
 
         // Pinakahuling 8 stock movement transactions
         $recentMovements = $movements->take(8);
 
-        // Currency at threshold preferences mula sa session
-        $currency = session('inventory_currency', 'USD ($)');
         $currencySymbol = match ($currency) {
             'EUR (€)' => '€',
             'GBP (£)' => '£',
             'PHP (₱)' => '₱',
             default => '$',
         };
-        $lowStockThreshold = session('inventory_low_stock_threshold', 10);
-
         // Buwanang aggregate ng stock movements para sa kasalukuyang taon (Real Database Data)
         $currentYear = now()->year;
         $monthlyMovements = collect(range(1, 12))->map(function (int $month) use ($currentYear, $movements) {
@@ -148,11 +166,18 @@ class InventoryController extends Controller
             'totalQuantity'     => $totalQuantity,
             'lowStockCount'     => $lowStockCount,
             'lowStockProducts'  => $lowStockProducts,
+            'criticalStockCount' => $criticalStockProducts->count(),
+            'criticalStockProducts' => $criticalStockProducts,
+            'nearStockCount' => $nearStockProducts->count(),
+            'nearStockProducts' => $nearStockProducts,
+            'attentionProducts' => $attentionProducts,
             'stockInToday'      => $stockInToday,
             'recentMovements'   => $recentMovements,
+            'purchaseOrders'    => $purchaseOrders,
             'currency'          => $currency,
             'currencySymbol'    => $currencySymbol,
             'lowStockThreshold' => $lowStockThreshold,
+            'defaultLocation'   => $workspaceSettings['default_location'],
             'monthlyMovements'  => $monthlyMovements,
             'maxMovementQty'    => $maxMovementQty,
             'currentYear'       => $currentYear,

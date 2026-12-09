@@ -21,7 +21,7 @@
                 <img class="login-slide" src="{{ asset('images/login/hero-3.jpg') }}" alt="">
             </div>
             <a class="login-brand" href="{{ route('login') }}" aria-label="Stockroom home">
-                <span class="login-brand-mark"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+                <span class="login-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="40" height="40"></span>
                 <span>Stockroom</span>
             </a>
 
@@ -37,7 +37,7 @@
 
         <section class="login-panel" aria-labelledby="loginHeading">
             <div class="login-card">
-                <div class="login-card-top"><span class="login-mobile-brand"><span class="login-brand-mark"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span> Stockroom</span><span class="login-secure"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure sign in</span></div>
+                <div class="login-card-top"><span class="login-mobile-brand"><span class="login-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="36" height="36"></span> Stockroom</span><span class="login-secure"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure sign in</span></div>
                 <p class="login-kicker">WELCOME TO STOCKROOM</p>
                 <h1 id="loginHeading">Sign in to your workspace</h1>
                 <p class="login-copy">Continue with your campus account to manage inventory.</p>

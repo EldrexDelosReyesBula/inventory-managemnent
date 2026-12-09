@@ -8,12 +8,17 @@ A modern, fast, and responsive web-based inventory management system designed fo
 
 - **📊 Dashboard & Live Analytics**: Real-time overview of total catalog items, daily stock-in movements, low-stock alerts, and dynamic monthly movement bar charts.
 - **🏷️ Product Catalog**: Full product listing with category filtering, instant SKU search, modal-based item registration, and live editing.
-- **🚚 Supplier Management**: Full vendor directory with contact details, supplied product lines, and interactive modal dialogs for adding and editing suppliers.
+- **🚚 Supplier Management**: Full vendor directory, supplier-specific email campaigns (individually delivered to protect recipient addresses), and interactive contact management.
+- **🏪 Supplier Locations**: Store/business address and owner contact details are stored with each supplier.
 - **📥 Stock In & 📤 Stock Out**:
   - Inbound deliveries automatically increment stock counts and log audit records.
   - Outbound dispatches strictly enforce available inventory limits with real-time validation to prevent negative stock balances.
-- **⚡ Official Supplier Reordering**: Low stock alerts identify each product's official vendor and support one-click restock reordering attributed directly to that supplier.
-- **🔔 Live Notifications & Alerts**: Polled notification feed on the topbar and auto-dismissing flash toast messages (with manual close button).
+- **📷 Camera Barcode Scanning**: Scan product labels with a device camera, prefer the rear camera when available, and retain SKU entry and handheld scanner support as fallbacks.
+- **⚡ Purchase Orders**: Create custom-quantity orders for assigned suppliers; ordered stock is not counted until a delivery is recorded through Stock In.
+- **🧾 Auditable dispatches**: Record dispatch destination, order reference, and handling notes alongside each stock-out movement.
+- **🔔 Persistent Notifications & Alerts**: Stock movement and threshold-crossing notices are written atomically to Firestore, shown in the topbar, and can be marked read.
+- **📉 Tiered Restock Alerts**: Early warning at 2× the reorder point, low-stock at the reorder point, and a critical restock prompt at half the reorder point or below. Workspace preferences persist in Firestore across sessions.
+- **📍 Default Stock Location**: Configure the workspace's default receiving/storage location; product-specific aisle and bin locations can override it.
 - **📱 Responsive Layout**: Fixed desktop sidebar navigation with mobile-friendly drawer and touch-friendly controls.
 
 ---
@@ -21,7 +26,7 @@ A modern, fast, and responsive web-based inventory management system designed fo
 ## 🛠️ Tech Stack
 
 - **Backend**: PHP 8.2+ · [Laravel 12](https://laravel.com)
-- **Database**: Firebase Cloud Firestore (products, suppliers, and stock movement audit records)
+- **Database**: Firebase Cloud Firestore (products, suppliers, stock movements, purchase orders, settings, and notifications), accessed server-side through the authenticated REST API.
 - **Frontend**: Blade Templates · Vanilla CSS3 (Design Tokens) · Modular ES6+ JavaScript
 - **Asset Pipeline**: [Vite](https://vite.dev)
 - **Testing**: PHPUnit 11 (Feature & Unit suites)
@@ -34,7 +39,7 @@ A modern, fast, and responsive web-based inventory management system designed fo
 Ensure you have the following installed on your machine:
 - PHP 8.2 or higher
 - Composer 2.x
-- Node.js (v18+) & npm
+- Node.js (v24+) & npm
 
 ### 2. Installation Steps
 
