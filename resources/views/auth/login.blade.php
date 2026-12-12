@@ -54,6 +54,11 @@
                     <img src="{{ asset('images/login/onepass-logo.png') }}" alt="OnePass" width="20" height="20">
                     <span>Sign in with OnePass</span>
                 </a>
+                <a class="login-docs-btn" href="{{ route('docs.index') }}">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <span>View documentation</span>
+                    <i class="fa-solid fa-arrow-right login-docs-arrow" aria-hidden="true"></i>
+                </a>
                 <div class="login-divider"><span>Protected access</span></div>
                 <div class="login-trust"><span class="login-trust-dot"></span><span>Your campus identity is verified securely through ICS OnePass.</span></div>
                 <div class="login-footer">Need access? Contact your inventory administrator.</div>

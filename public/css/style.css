@@ -2366,3 +2366,17 @@ dialog.barcode-dialog { overflow-y: auto; }
     .analytics-period-tabs { width: 100%; }
     .analytics-period-tabs .notif-tab { flex: 1; padding: 0 8px; }
 }
+
+/* Login: secondary documentation button under the OnePass button */
+.login-docs-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; min-height: 44px; margin-top: 12px; padding: 0 20px;
+    background: #ffffff; border: 1px solid #dfe3e9; border-radius: 4px;
+    color: #33393f; font-size: 14px; font-weight: 600; text-decoration: none;
+    transition: border-color .16s, color .16s, background .16s;
+}
+.login-docs-btn:hover { border-color: #9c2e39; color: #9c2e39; background: #fdf2f3; }
+.login-docs-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #f6f7f9, 0 0 0 4px rgba(156,46,57,.28); }
+.login-docs-btn .login-docs-arrow { margin-left: auto; font-size: 12px; transition: transform .16s; }
+.login-docs-btn:hover .login-docs-arrow { transform: translateX(3px); }
+.login-docs-btn > i:first-child { color: #9c2e39; }

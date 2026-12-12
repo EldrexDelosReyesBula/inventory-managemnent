@@ -73,6 +73,14 @@ class PublicDocsTest extends TestCase
             ->assertSee('Capabilities by area');
     }
 
+    public function test_login_page_has_a_documentation_button(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('View documentation')
+            ->assertSee(route('docs.index'), false);
+    }
+
     public function test_uptime_ping_endpoints_are_public_and_lightweight(): void
     {
         $this->get('/ping')->assertOk()->assertJson(['status' => 'ok', 'service' => 'stockroom']);
