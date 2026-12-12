@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\OnePassAccessGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -70,6 +71,14 @@ class OnePassAuthController extends Controller
             }
 
             $request->session()->regenerate();
+            // Server-side only (never rendered): used for operator-access checks.
+            $request->session()->put('onepass_access_token', $tokens['access_token'] ?? null);
+            // A fresh sign-in means the user (re-)consented; clear any webhook revocation.
+            try {
+                app(OnePassAccessGuard::class)->clearUser([(string) $profile['sub']]);
+            } catch (\Throwable) {
+                // Revocation cache unavailable — sign-in must not fail because of it.
+            }
             $request->session()->put('onepass_user', [
                 'sub' => (string) $profile['sub'],
                 'name' => $profile['name'] ?? $profile['nickname'] ?? 'ICS member',

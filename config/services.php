@@ -45,6 +45,25 @@ return [
             'enabled' => (bool) env('ONEPASS_NOTIFICATIONS_ENABLED', false),
             'access_token' => env('ONEPASS_ACCESS_TOKEN'),
             'source_app' => env('ONEPASS_NOTIFICATION_SOURCE_APP', 'Stockroom'),
+            // Must match a category declared in the OnePass Developer Console manifest.
+            'category' => env('ONEPASS_NOTIFICATION_CATEGORY', 'inventory'),
+        ],
+        'analytics' => [
+            // Gates the scheduled push; the artisan command can --force a one-off push.
+            'enabled' => (bool) env('ONEPASS_ANALYTICS_ENABLED', false),
+            // Server-side service token (op_srv_…) with admin.analytics.push /
+            // admin.cardshell.register scope, or an Admin System client token.
+            'access_token' => env('ONEPASS_SERVICE_TOKEN') ?: env('ONEPASS_ACCESS_TOKEN'),
+            'app_id' => env('ONEPASS_APP_ID') ?: env('ONEPASS_CLIENT_ID'),
+        ],
+        'adminshell' => [
+            'enabled' => (bool) env('ONEPASS_ADMINSHELL_ENABLED', true),
+            // Parent origin allowed to embed this app (CSP frame-ancestors).
+            'origin' => rtrim((string) env('ONEPASS_ADMINSHELL_ORIGIN', 'https://onepass-gdbe.onrender.com'), '/'),
+        ],
+        'operator' => [
+            // Seconds to cache GET /api/v1/operator-access (docs: seconds, not sessions).
+            'cache_seconds' => (int) env('ONEPASS_OPERATOR_CACHE_SECONDS', 30),
         ],
     ],
 

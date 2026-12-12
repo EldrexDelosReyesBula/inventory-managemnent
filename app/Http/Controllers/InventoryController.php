@@ -151,6 +151,30 @@ class InventoryController extends Controller
         // Pinakamataas na dami ng movement para magamit na basehan sa percentage height ng chart bars
         $maxMovementQty = max(1, (int) $monthlyMovements->max(fn ($m) => max($m['in'], $m['out'])));
 
+        // Admin analytics: last-7-days activity, today's totals, and stock health.
+        $dailyMovements = collect(range(6, 0))->map(function (int $daysAgo) use ($movements) {
+            $date = now()->subDays($daysAgo);
+
+            return [
+                'label' => $date->format('D'),
+                'date' => $date->format('M j'),
+                'is_today' => $daysAgo === 0,
+                'in' => (int) $movements->filter(fn ($item) => $item->type === 'in' && $item->created_at
+                    && Carbon::parse($item->created_at)->isSameDay($date))->sum('quantity'),
+                'out' => (int) $movements->filter(fn ($item) => $item->type === 'out' && $item->created_at
+                    && Carbon::parse($item->created_at)->isSameDay($date))->sum('quantity'),
+            ];
+        });
+        $maxDailyQty = max(1, (int) $dailyMovements->max(fn ($d) => max($d['in'], $d['out'])));
+        $stockOutToday = (int) $movements->filter(fn (StockMovement $movement) => $movement->type === 'out'
+            && $movement->created_at && Carbon::parse($movement->created_at)->isToday())->sum('quantity');
+        $movementsTodayCount = (int) $movements->filter(fn (StockMovement $movement) => $movement->created_at
+            && Carbon::parse($movement->created_at)->isToday())->count();
+        $healthyCount = (int) $products->reject(fn (Product $p) => $p->isLowStock())->count();
+        $healthyPercent = $totalItems > 0 ? (int) round(($healthyCount / $totalItems) * 100) : 100;
+        $yearStockIn = (int) $monthlyMovements->sum('in');
+        $yearStockOut = (int) $monthlyMovements->sum('out');
+
         // Kumuha ng mga natatanging kategorya mula sa catalog para sa dynamic dropdowns
         $categories = $products->pluck('category')->unique()->filter()->values();
         if ($categories->isEmpty()) {
@@ -180,6 +204,13 @@ class InventoryController extends Controller
             'defaultLocation'   => $workspaceSettings['default_location'],
             'monthlyMovements'  => $monthlyMovements,
             'maxMovementQty'    => $maxMovementQty,
+            'dailyMovements'    => $dailyMovements,
+            'maxDailyQty'       => $maxDailyQty,
+            'stockOutToday'     => $stockOutToday,
+            'movementsTodayCount' => $movementsTodayCount,
+            'healthyPercent'    => $healthyPercent,
+            'yearStockIn'       => $yearStockIn,
+            'yearStockOut'      => $yearStockOut,
             'currentYear'       => $currentYear,
             'categories'        => $categories,
         ]);

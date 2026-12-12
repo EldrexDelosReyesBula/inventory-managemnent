@@ -84,6 +84,61 @@
             </div>
         </div>
 
+        {{-- Admin analytics: 7-day activity + live movement feed --}}
+        <div class="admin-analytics-grid">
+            <div class="card analytics-card">
+                <div class="chart-header">
+                    <div>
+                        <p class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Stock activity · last 7 days</p>
+                        <p class="form-help">Units received and dispatched per day.</p>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item"><span class="legend-dot legend-blue"></span><span>In</span></div>
+                        <div class="legend-item"><span class="legend-dot legend-gray"></span><span>Out</span></div>
+                    </div>
+                </div>
+                <div class="mini-chart" role="img" aria-label="Stock in and out over the last 7 days">
+                    @foreach ($dailyMovements as $day)
+                        @php
+                            $inH = $day['in'] > 0 ? max(6, round(($day['in'] / $maxDailyQty) * 100)) : 0;
+                            $outH = $day['out'] > 0 ? max(6, round(($day['out'] / $maxDailyQty) * 100)) : 0;
+                        @endphp
+                        <div class="mini-col">
+                            <div class="mini-bars">
+                                <div class="mini-bar in" style="height: {{ $inH }}%;" title="{{ $day['label'] }} {{ $day['date'] }}: in {{ number_format($day['in']) }} pcs"></div>
+                                <div class="mini-bar out" style="height: {{ $outH }}%;" title="{{ $day['label'] }} {{ $day['date'] }}: out {{ number_format($day['out']) }} pcs"></div>
+                            </div>
+                            <span class="mini-label {{ $day['is_today'] ? 'is-today' : '' }}">{{ $day['is_today'] ? 'Today' : $day['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="analytics-foot">
+                    <span><strong>{{ number_format($movementsTodayCount) }}</strong> movements today</span>
+                    <button type="button" class="btn-sm btn-outline" onclick="showPage('reports')">Open analytics</button>
+                </div>
+            </div>
+
+            <div class="card activity-card">
+                <p class="card-title"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Recent activity</p>
+                <ul class="activity-feed">
+                    @forelse ($recentMovements as $movement)
+                        <li>
+                            <span class="activity-icon {{ $movement->type === 'in' ? 'is-in' : 'is-out' }}" aria-hidden="true">
+                                <i class="fa-solid {{ $movement->type === 'in' ? 'fa-arrow-down' : 'fa-arrow-up' }}"></i>
+                            </span>
+                            <span class="activity-main">
+                                <strong>{{ $movement->product?->name ?? 'Inventory item' }}</strong>
+                                <small>{{ $movement->created_at ? \Carbon\Carbon::parse($movement->created_at)->diffForHumans() : '' }}</small>
+                            </span>
+                            <span class="activity-qty {{ $movement->type === 'in' ? 'text-success' : 'text-danger' }}">{{ $movement->type === 'in' ? '+' : '−' }}{{ number_format($movement->quantity) }}</span>
+                        </li>
+                    @empty
+                        <li class="activity-empty"><i class="fa-solid fa-inbox" aria-hidden="true"></i> No stock movements yet.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+
         <div class="card">
             <p class="card-title">
                 <i class="fa-solid fa-bell" aria-hidden="true" style="color:var(--brand-600);margin-right:7px;"></i>
@@ -795,6 +850,41 @@
         <div class="page-header">
             <h1>Reports & Analytics</h1>
             <p>Monthly inventory turnover, movement analysis, and category share.</p>
+        </div>
+
+        <div class="stats-grid reports-kpis">
+            <div class="stat-card">
+                <div class="stat-card-icon green"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></div>
+                <div>
+                    <div class="stat-label">Stock In · {{ $currentYear }}</div>
+                    <div class="stat-value text-success">{{ number_format($yearStockIn) }}</div>
+                    <div class="stat-sub">Units received this year</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon amber"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div>
+                <div>
+                    <div class="stat-label">Stock Out · {{ $currentYear }}</div>
+                    <div class="stat-value">{{ number_format($yearStockOut) }}</div>
+                    <div class="stat-sub">Units dispatched this year</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon blue"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></div>
+                <div>
+                    <div class="stat-label">Stock Health</div>
+                    <div class="stat-value">{{ number_format($healthyPercent) }}%</div>
+                    <div class="stat-sub">Products above reorder point</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon red"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                <div>
+                    <div class="stat-label">Needs Restock</div>
+                    <div class="stat-value text-danger">{{ number_format($lowStockCount) }}</div>
+                    <div class="stat-sub">At or below reorder point</div>
+                </div>
+            </div>
         </div>
 
         <div class="card">

@@ -34,12 +34,15 @@
 
         <p class="nav-section-label nav-section-spaced">Manage</p>
         <button type="button" class="side-link {{ ($activePage ?? '') === 'suppliers' ? 'active' : '' }}" data-page="suppliers" onclick="showPage('suppliers'); closeSidebar();"><i class="fa-solid fa-truck" aria-hidden="true"></i><span class="side-link-label">Suppliers</span></button>
-        <button type="button" class="side-link {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}" data-page="reports" onclick="showPage('reports'); closeSidebar();"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="side-link-label">Reports</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}" data-page="reports" onclick="showPage('reports'); closeSidebar();"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="side-link-label">Analytics</span></button>
     </nav>
 
     <div class="sidebar-bottom">
         <button type="button" class="side-link {{ ($activePage ?? '') === 'settings' ? 'active' : '' }}" data-page="settings" onclick="showPage('settings'); closeSidebar();"><i class="fa-solid fa-gear" aria-hidden="true"></i><span class="side-link-label">Settings</span></button>
         <div class="sidebar-footer"><span class="sidebar-footer-mark">ICS</span><span><strong>Inventory system</strong><small>Navotas Polytechnic College</small></span></div>
+        @if (session('onepass_user'))
+            <p class="sidebar-onepass-status"><span class="status-dot" aria-hidden="true"></span> OnePass connected</p>
+        @endif
     </div>
 </aside>
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()" aria-hidden="true"></div>

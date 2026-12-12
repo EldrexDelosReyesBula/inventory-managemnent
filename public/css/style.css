@@ -1363,10 +1363,7 @@ table.simple-table td { padding:10px 12px; }
 .login-kicker { margin-top:36px; color:#8c1d27; font-size:10px; font-weight:700; letter-spacing:1.35px; }
 .login-card h1 { margin-top:8px; font:600 31px/1.15 'Space Grotesk',sans-serif; letter-spacing:-1px; color:#1a191b; }
 .login-copy { margin-top:10px; color:#68666b; font-size:13.5px; line-height:1.6; }
-.onepass-button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:48px; margin-top:25px; padding:0 15px; color:#fff; background:#8c1d27; border:1px solid #8c1d27; border-radius:5px; font-size:13px; font-weight:700; transition:background .15s,transform .15s; }
-.onepass-button:hover { color:white; background:#731720; transform:translateY(-1px); }
-.onepass-button img { object-fit:contain; border-radius:3px; }
-.onepass-button .fa-arrow-right { margin-left:auto; font-size:12px; }
+/* The OnePass sign-in button is the official component in public/css/onepass-button.css (.onepass-btn). */
 .login-trust { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:17px; color:#77747a; font-size:11.5px; }
 .login-trust-dot { width:7px; height:7px; border-radius:50%; background:#15803d; box-shadow:0 0 0 3px #dcfce7; }
 .login-footer { margin-top:29px; padding-top:17px; border-top:1px solid #efedef; text-align:center; color:#8a878d; font-size:10.5px; }
@@ -1533,12 +1530,6 @@ button { color:inherit; }
 .login-kicker { margin-top:69px; color:#9a303a; font-size:10px; font-weight:700; letter-spacing:1.4px; }
 .login-card h1 { margin-top:11px; color:#242832; font:600 clamp(25px,2.4vw,31px)/1.2 'Space Grotesk',var(--font); letter-spacing:-.9px; }
 .login-copy { margin-top:9px; color:#777f8d; font-size:13px; line-height:1.65; }
-.onepass-button { position:relative; display:flex; align-items:center; justify-content:center; gap:11px; min-height:52px; margin-top:29px; padding:0 16px; color:#fff; background:linear-gradient(110deg,#9c2d38,#81232d); border:1px solid #8c2630; border-radius:11px; box-shadow:0 8px 20px rgba(139,37,47,.16); font-size:13px; font-weight:700; transition:transform .18s,box-shadow .18s,filter .18s; }
-.onepass-button:hover { color:#fff; transform:translateY(-2px); filter:brightness(1.04); box-shadow:0 12px 25px rgba(139,37,47,.22); }
-.onepass-button:active { transform:translateY(0); }
-.onepass-button .onepass-logo { display:block; flex:0 0 22px; width:22px; height:22px; padding:2px; border-radius:0; object-fit:contain; filter:brightness(0) invert(1); }
-.onepass-button .fa-arrow-right { margin-left:auto; font-size:12px; transition:transform .18s; }
-.onepass-button:hover .fa-arrow-right { transform:translateX(3px); }
 .login-divider { display:flex; align-items:center; gap:12px; margin-top:27px; color:#a0a6b0; font-size:10px; }
 .login-divider::before,.login-divider::after { height:1px; flex:1; background:#e5e7eb; content:""; }
 .login-trust { justify-content:flex-start; align-items:flex-start; margin-top:20px; color:#727b89; font-size:11px; line-height:1.6; }
@@ -1856,4 +1847,294 @@ button { color:inherit; }
     .mobile-card-table tbody td[colspan]::before { display:none; }
     .stock-form-footer { align-items:stretch; flex-direction:column; }
     .stock-form-footer .btn { width:100%; }
+}
+
+/* ============================================================
+   shadcn/ui — Lyra style layer (final cascade)
+   Square corners, flat surfaces, 1px borders, mono numerals.
+   ICS brand red stays as the single primary accent.
+   ============================================================ */
+:root {
+    --background: #fafafa;
+    --foreground: #18181b;
+    --card: #ffffff;
+    --card-foreground: #18181b;
+    --primary: #9c2e39;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f4f5;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --accent: #fdf2f3;
+    --accent-foreground: #7e202a;
+    --destructive: #dc2626;
+    --border: #e4e4e7;
+    --input: #e4e4e7;
+    --ring: #9c2e39;
+    --radius: 0px;
+    --chart-1: #9c2e39;
+    --chart-2: #a1a1aa;
+}
+
+body { background: var(--background); color: var(--foreground); }
+
+::selection { background: var(--primary); color: var(--primary-foreground); }
+
+:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    border-radius: 0;
+}
+
+/* Skip link (AdminShell HCI charter) */
+.skip-link {
+    position: fixed; top: -48px; left: 12px; z-index: 2000;
+    padding: 9px 14px;
+    color: var(--primary-foreground); background: var(--primary);
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: top var(--t-fast);
+}
+.skip-link:focus-visible { top: 12px; }
+
+/* ---- Lyra square geometry for app-shell components ---- */
+.btn, .btn-outline, .btn-primary, .btn-sm, .btn-danger-sm,
+.card, .stat-card, .alert, .modal-dialog, .dropdown-panel,
+.search-box, .filter-select, .form-group input, .form-group select, .form-group textarea,
+.simple-table th:first-child, .table-responsive,
+.sidebar-close-btn, .hamburger, .tab, .profile-logout-btn,
+.barcode-preview-card, .settings-identity-note, .supplier-email-choices {
+    border-radius: 0;
+}
+.badge, .role-badge { border-radius: 0; }
+.topbar-avatar, .profile-avatar-lg { border-radius: 0; }
+
+/* ---- Buttons (shadcn variants, flat) ---- */
+.btn {
+    min-height: 40px; padding: 0 16px;
+    border: 1px solid var(--border); border-radius: 0;
+    background: var(--card); color: var(--foreground);
+    font-size: 13px; font-weight: 550; box-shadow: none;
+}
+.btn:hover { transform: none; background: var(--accent); border-color: #d4d4d8; }
+.btn-primary, .btn-primary:hover {
+    background: var(--primary); border-color: var(--primary); color: var(--primary-foreground);
+    box-shadow: none;
+}
+.btn-primary:hover { background: #8a2833; }
+.btn-outline { background: var(--card); }
+.btn-ghost { border-color: transparent; background: transparent; }
+
+/* ---- Inputs (shadcn field) ---- */
+.form-group input, .form-group select, .form-group textarea,
+.search-box, .filter-select {
+    border: 1px solid var(--input); border-radius: 0; background: var(--card);
+    box-shadow: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus,
+.search-box:focus-within, .filter-select:focus {
+    border-color: var(--ring); outline: none;
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px rgba(156,46,57,.28);
+}
+.form-group label, .stat-label, .simple-table th {
+    font-family: var(--font-mono); letter-spacing: .06em;
+}
+
+/* ---- Cards (flat, bordered) ---- */
+.card, .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0;
+    box-shadow: none;
+}
+.stat-card:hover { transform: none; border-color: #a1a1aa; box-shadow: none; }
+.stat-card-icon { border-radius: 0; border: 1px solid var(--border); }
+.stat-value { font-family: var(--font-mono); font-weight: 600; letter-spacing: -.04em; }
+.card-title { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.card-title i { margin-right: 7px; }
+
+/* ---- Tables & badges ---- */
+.simple-table th { background: var(--muted); color: var(--muted-foreground); border-color: var(--border); }
+.simple-table th:first-child, .simple-table th:last-child { border-radius: 0; }
+.simple-table td { border-color: #f0f0f2; }
+.simple-table tbody tr:hover { background: var(--accent); }
+.simple-table code, .sku-control input {
+    border-radius: 0; font-family: var(--font-mono);
+}
+.badge {
+    border: 1px solid transparent;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: .05em; text-transform: uppercase;
+}
+.badge-outline { background: var(--card); border-color: var(--border); color: var(--muted-foreground); }
+
+/* ---- Dialogs & panels ---- */
+.modal-dialog, .barcode-dialog, .camera-scanner-dialog {
+    border-radius: 0; border: 1px solid var(--border);
+    box-shadow: 0 18px 48px rgba(24,24,27,.18);
+}
+.dropdown-panel {
+    border-radius: 0; border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(24,24,27,.14);
+}
+.dropdown-panel-header { background: var(--muted); }
+
+/* ============================================================
+   TOPBAR — profile pinned right, identical height to the
+   notification button; no brand/logo in the mobile header.
+   ============================================================ */
+.topbar { gap: 12px; padding: 0 20px; background: var(--card); border-bottom: 1px solid var(--border); box-shadow: none; backdrop-filter: none; }
+.topbar-title { flex: 1 1 auto; min-width: 0; }
+.topbar-controls {
+    margin-left: auto; height: 40px; gap: 8px;
+    display: flex; align-items: center; flex-shrink: 0;
+}
+.topbar-icon-btn, .topbar-profile-btn {
+    height: 40px; min-height: 40px; border-radius: 0;
+    border: 1px solid var(--border); background: var(--card); box-shadow: none;
+}
+.topbar-icon-btn { width: 40px; }
+.topbar-icon-btn:hover, .topbar-profile-btn:hover { background: var(--accent); border-color: #d4d4d8; box-shadow: none; transform: none; }
+.topbar-icon-btn[aria-expanded="true"], .topbar-profile-btn[aria-expanded="true"] {
+    background: var(--accent); border-color: var(--primary); color: var(--primary);
+}
+.topbar-profile-btn { padding: 0 12px 0 6px; gap: 8px; }
+.topbar-avatar { width: 28px; height: 28px; border-radius: 0; }
+.topbar-avatar img { width: 28px; height: 28px; border-radius: 0; }
+.profile-operator { padding: 0 16px 14px; }
+.profile-operator-title {
+    display: flex; align-items: center; gap: 7px; margin-bottom: 8px;
+    color: var(--foreground); font-family: var(--font-mono);
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.profile-operator-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@media (max-width: 768px) {
+    /* Remove the logo from the mobile header entirely. */
+    .topbar-mobile-brand { display: none !important; }
+    .topbar { padding: 0 14px; gap: 10px; }
+    .hamburger { width: 40px; height: 40px; border-radius: 0; }
+    .topbar-title { flex: 1 1 auto; max-width: none; }
+    .dropdown-panel, .dropdown-panel-right { border-radius: 0 !important; }
+}
+@media (max-width: 560px) {
+    .topbar { padding: 0 12px; gap: 8px; }
+    .topbar-title { max-width: none; font-size: 13px; }
+    .topbar-controls { gap: 8px; height: 40px; }
+    /* Profile becomes the same 40×40 square control as the bell. */
+    .topbar-icon-btn { width: 40px; height: 40px; }
+    .topbar-profile-btn {
+        width: 40px; min-height: 40px; height: 40px;
+        padding: 0; justify-content: center; gap: 0;
+    }
+    .topbar-profile-name, .topbar-profile-caret { display: none; }
+    .topbar-avatar { width: 28px; height: 28px; }
+}
+
+/* ---- Sidebar (Lyra: flat, sharp active bar) ---- */
+.side-link, .side-sub-link { border-radius: 0; position: relative; }
+.side-link.active { background: rgba(156,46,57,.22); }
+.side-link.active::before { width: 3px; border-radius: 0; background: #e06571; }
+.side-sub-link.active { border-radius: 0; }
+.nav-section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; }
+.sidebar-footer-mark { border-radius: 0; }
+.sidebar-onepass-status {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0; padding: 9px 10px 0;
+    color: #a1a1aa; font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: .06em; text-transform: uppercase;
+}
+.sidebar-onepass-status .status-dot {
+    width: 7px; height: 7px; flex: 0 0 7px; border-radius: 0; background: #22c55e;
+}
+
+/* ---- Mobile bottom tabs (Lyra square, top indicator) ---- */
+.mobile-tabs .tab { border-radius: 0; }
+.mobile-tabs .tab.active {
+    background: var(--accent); color: var(--primary);
+    box-shadow: inset 0 2px 0 var(--primary);
+}
+@media (max-width: 768px) {
+    .mobile-tabs { border-radius: 0; }
+}
+
+/* ---- Alerts as toasts ---- */
+.alert {
+    border-radius: 0; border: 1px solid var(--border); border-left: 3px solid var(--primary);
+    background: var(--card); box-shadow: 0 8px 24px rgba(24,24,27,.08);
+}
+.alert-success { border-left-color: #16a34a; }
+.alert-danger { border-left-color: var(--destructive); }
+
+/* ============================================================
+   Admin analytics (dashboard + reports)
+   ============================================================ */
+.admin-analytics-grid {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 17px; margin-bottom: 17px;
+}
+.admin-analytics-grid .card { margin-bottom: 0; }
+.mini-chart {
+    display: flex; align-items: flex-end; gap: 10px;
+    height: 168px; padding-top: 10px;
+    border-bottom: 1px solid var(--border);
+}
+.mini-col { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; justify-content: flex-end; }
+.mini-bars {
+    flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 0;
+}
+.mini-bar { width: min(16px, 38%); min-height: 0; }
+.mini-bar.in { background: var(--chart-1); }
+.mini-bar.out { background: var(--chart-2); }
+.mini-label {
+    padding-top: 7px; text-align: center;
+    color: var(--muted-foreground); font-family: var(--font-mono);
+    font-size: 10px; letter-spacing: .04em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-label.is-today { color: var(--primary); font-weight: 700; }
+.analytics-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 13px; color: var(--muted-foreground); font-size: 12px;
+}
+.analytics-foot strong { color: var(--foreground); font-family: var(--font-mono); }
+.activity-feed { list-style: none; display: flex; flex-direction: column; }
+.activity-feed li {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 2px; border-bottom: 1px solid #f0f0f2;
+}
+.activity-feed li:last-child { border-bottom: 0; }
+.activity-icon {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); font-size: 11px;
+}
+.activity-icon.is-in { color: #15803d; background: #f0fdf4; }
+.activity-icon.is-out { color: #52525b; background: var(--muted); }
+.activity-main { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.activity-main strong {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--foreground); font-size: 13px; font-weight: 600;
+}
+.activity-main small { color: var(--muted-foreground); font-size: 11px; }
+.activity-qty { font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+.activity-empty { justify-content: center; color: var(--muted-foreground); font-size: 12px; padding: 22px 0; }
+.reports-kpis { margin-bottom: 17px; }
+
+/* Charts (reports) — square bars */
+.chart-bar.in { background: var(--chart-1); border-radius: 0; }
+.chart-bar.out { background: var(--chart-2); border-radius: 0; }
+.progress-bar-bg, .progress-bar-fill { border-radius: 0; }
+
+/* ---- Embedded inside OnePass AdminShell: the shell owns the chrome ---- */
+html.is-embedded .sidebar,
+html.is-embedded .sidebar-overlay,
+html.is-embedded .topbar,
+html.is-embedded .mobile-tabs { display: none !important; }
+html.is-embedded .main-column { margin-left: 0 !important; }
+html.is-embedded .content { padding-top: 18px; }
+
+@media (max-width: 1024px) {
+    .admin-analytics-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .mini-chart { height: 132px; gap: 6px; }
+    .stat-card, .card { border-radius: 0; }
+    .btn { border-radius: 0; }
 }

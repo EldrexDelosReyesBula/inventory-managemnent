@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'onepass.auth' => \App\Http\Middleware\EnsureOnePassAuthenticated::class,
         ]);
+        // Let the OnePass AdminShell canvas embed this app (CSP frame-ancestors),
+        // and accept signed OnePass webhooks without a browser CSRF token.
+        $middleware->appendToGroup('web', \App\Http\Middleware\AllowAdminShellFraming::class);
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

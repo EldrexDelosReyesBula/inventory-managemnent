@@ -16,9 +16,8 @@
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
-    <button class="topbar-mobile-brand" type="button" onclick="showPage('dashboard')" aria-label="Stockroom dashboard">
-        <img src="{{ asset('images/ics-logo.svg') }}" alt="" width="32" height="32">
-    </button>
+    {{-- No mobile brand/logo in the header: hamburger + title left,
+         notification and profile pinned to the right at equal height. --}}
 
     {{-- Current page title --}}
     <div class="topbar-title" id="topbarTitle">Dashboard</div>
@@ -115,6 +114,19 @@
                 </div>
 
                 <p class="profile-session-note">You’re signed in with your verified campus identity.</p>
+
+                @if (!empty($onepassOperatorPermissions ?? []))
+                    <div class="profile-operator">
+                        <p class="profile-operator-title">
+                            <i class="fa-solid fa-id-badge" aria-hidden="true"></i> Tool Operator
+                        </p>
+                        <div class="profile-operator-chips">
+                            @foreach ($onepassOperatorPermissions as $permission)
+                                <span class="badge badge-outline">{{ $permission }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <div class="dropdown-panel-footer">
                     <form method="POST" action="{{ route('logout') }}">

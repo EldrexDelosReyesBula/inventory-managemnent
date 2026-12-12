@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="onepass-adminshell-origin" content="{{ config('services.onepass.adminshell.origin') }}">
     <meta name="theme-color" content="#8c1d27">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/ics-logo.svg') }}">
     <title>@yield('title', 'Stockroom · Inventory')</title>
@@ -11,7 +12,7 @@
     {{-- Iconography & Typography --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}?v=6.5.1">
 
     {{-- Application Stylesheet --}}
@@ -19,6 +20,8 @@
     @stack('styles')
 </head>
 <body>
+
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
 
     {{-- Layout shell: sidebar + main column --}}
     <div class="app-shell">
@@ -46,6 +49,7 @@
     @include('partials.mobile-tabs')
 
     {{-- Modular Application Script --}}
+    <script src="{{ asset('js/onepass-adminshell.js') }}" defer></script>
     <script src="{{ asset('js/vendor/JsBarcode.all.min.js') }}"></script>
     @vite('resources/js/hardware-scanner.js')
     <script type="module" src="{{ asset('js/script.js') }}"></script>

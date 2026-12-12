@@ -8,6 +8,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\OnePassAuthController;
+use App\Http\Controllers\OnePassWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,6 +26,9 @@ Route::get('/login', [OnePassAuthController::class, 'login'])->name('login');
 Route::get('/auth/onepass', [OnePassAuthController::class, 'redirect'])->name('onepass.redirect');
 Route::get('/auth/onepass/callback', [OnePassAuthController::class, 'callback'])->name('onepass.callback');
 Route::post('/logout', [OnePassAuthController::class, 'logout'])->name('logout')->middleware('onepass.auth');
+
+// Signed OnePass webhooks (HMAC-verified in the controller; no session/CSRF).
+Route::post('/webhooks/onepass', [OnePassWebhookController::class, 'handle'])->name('onepass.webhook');
 
 Route::middleware('onepass.auth')->group(function (): void {
 // Dashboard & General Overview
