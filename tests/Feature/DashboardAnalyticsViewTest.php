@@ -47,9 +47,8 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('never reads your OnePass inbox')
             ->assertSee('Search by name or SKU')
             ->assertSee('movements today')
-            // phpunit pins MAIL_MAILER=array, so the supplier email composer
-            // must show its not-configured notice instead of a live Send.
-            ->assertSee('Email delivery is not configured on this deployment yet')
+            // Supplier email campaigns were removed entirely.
+            ->assertDontSee('id="emailSuppliersModal"', false)
             // 7-day activity is a diverging (in above / out below) log chart
             // whose tooltips carry exact In/Out/Net values.
             ->assertSee('is-diverging', false)

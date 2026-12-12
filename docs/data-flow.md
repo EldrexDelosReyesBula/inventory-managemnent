@@ -116,7 +116,7 @@ flowchart TD
     G -- Partial --> I[status=partial, remainder still open]
 ```
 
-## 6. Supplier management & email campaigns
+## 6. Supplier management
 
 ```mermaid
 flowchart TD
@@ -125,11 +125,10 @@ flowchart TD
     C -- No --> C1[Back with errors]
     C -- Yes --> D[Supplier document saved]
     D --> E[Live table updated]
-    F[Email composer: recipients, subject, body] --> G{ ≤100 recipients<br/>and a real mailer configured?}
-    G -- No --> G1[Refused with explanation<br/>no silent log/array fallback]
-    G -- Yes --> H[One individual message per supplier<br/>no Cc/Bcc — addresses stay private]
-    H --> I[Sent/failed counts reported; failures logged]
 ```
+
+Supplier email campaigns were removed entirely — supplier email addresses
+remain directory contact details only; the app sends no email.
 
 ## 7. Notifications feed (polling)
 

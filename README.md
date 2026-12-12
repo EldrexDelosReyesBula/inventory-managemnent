@@ -15,7 +15,7 @@ Full documentation: [`docs/`](docs/README.md) · [User guide](docs/user-guide.md
 - **Product catalog** — categories, SKU search, auto-generated SKU when blank, supplier assignment, warehouse location, custom or shared reorder points.
 - **Stock in / stock out** — atomic Firestore updates with audit movements; stock-out can never drive quantity negative; dispatch destination, reference, and notes are recorded.
 - **Barcode scanning** — device camera (rear camera preferred), handheld-scanner and manual-SKU fallbacks. Camera requires HTTPS (or localhost).
-- **Suppliers** — directory with business address and owner contacts, plus email campaigns sent **individually per recipient** (addresses never exposed to other suppliers), capped at 100 per campaign.
+- **Suppliers** — directory with business address and owner contacts.
 - **Purchase orders** — custom-quantity orders against a product's assigned supplier; stock only changes when the delivery is received via Stock In (partial receipts supported).
 - **Tiered alerts** — early warning at 2× reorder point, low stock at the reorder point, critical at ½ or below. Persisted Firestore notifications in the topbar, marked read workspace-wide.
 - **Optional OnePass integrations** — in-app OnePass notifications, Admin Dashboard analytics/health/CardShell push, signed webhooks (app/user/token revocation), Tool Operator detection, and AdminShell embedding. All fail-safe: inventory work never blocks on OnePass.
@@ -74,7 +74,7 @@ before the app works at all:
 | `ONEPASS_CLIENT_ID`, `ONEPASS_CLIENT_SECRET`, `ONEPASS_REDIRECT_URI` | OnePass sign-in |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS` | Firestore server access |
 | `SESSION_DRIVER=cookie`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true` | Production sessions (Render blueprint sets these) |
-| `MAIL_*` | Required only for supplier email campaigns |
+| `MAIL_*` | Not used (supplier email campaigns removed; the app sends no mail) |
 
 ## Testing
 

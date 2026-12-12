@@ -853,9 +853,6 @@
                 <p>Vendor contacts, partner directories, and supplied merchandise.</p>
             </div>
             <div class="page-header-actions">
-                <button type="button" class="btn btn-outline" onclick="openEmailSuppliersModal()" {{ $suppliers->isEmpty() ? 'disabled' : '' }}>
-                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> Email suppliers
-                </button>
                 <button type="button" class="btn btn-primary" onclick="openAddSupplierModal()">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Supplier
                 </button>
@@ -1469,79 +1466,6 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeEditCategoryModal()">Cancel</button>
                     <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Save category</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="modal" id="emailSuppliersModal" role="dialog" aria-modal="true" aria-labelledby="emailSuppliersModalTitle">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <h3 id="emailSuppliersModalTitle"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email suppliers</h3>
-                <button type="button" class="modal-close" onclick="closeEmailSuppliersModal()" aria-label="Close dialog">&times;</button>
-            </div>
-            <form method="POST" action="{{ route('suppliers.email') }}">
-                @csrf
-                @php
-                    // Mirrors SupplierController::mailConfigurationError() so the
-                    // composer can say up front whether delivery is configured.
-                    $mailMember = session('onepass_user');
-                    $mailReplyTo = is_array($mailMember) ? ($mailMember['email'] ?? null) : null;
-                    $mailFromAddress = (string) config('mail.from.address', '');
-                    $mailFromDomain = strtolower((string) substr(strrchr($mailFromAddress, '@') ?: '', 1));
-                    $mailMailer = (string) config('mail.default', '');
-                    $mailKeyMissing = ($mailMailer === 'resend' && empty(config('services.resend.key')))
-                        || ($mailMailer === 'postmark' && empty(config('services.postmark.key')))
-                        || (in_array($mailMailer, ['ses', 'ses-v2'], true) && (empty(config('services.ses.key')) || empty(config('services.ses.secret'))));
-                    $mailDeliveryConfigured = ! in_array($mailMailer, ['', 'log', 'array'], true)
-                        && ! $mailKeyMissing
-                        && ! in_array($mailFromDomain, ['', 'example.com', 'example.net', 'example.org', 'example.test', 'localhost'], true);
-                @endphp
-                <div class="modal-body">
-                    @if ($mailDeliveryConfigured)
-                        <p class="form-help">
-                            Sent from {{ $mailFromAddress }} via {{ $mailMailer }}.
-                            @if ($mailReplyTo)
-                                Replies go to your ICS member email ({{ $mailReplyTo }}).
-                            @endif
-                        </p>
-                    @else
-                        <p class="form-help" role="note">
-                            Email delivery is not configured on this deployment yet (mailer: {{ $mailMailer !== '' ? $mailMailer : 'not set' }}), so sending is refused instead of pretending to deliver.
-                            An administrator must set the mail transport in the server environment — e.g. <code>MAIL_MAILER=resend</code> with <code>RESEND_API_KEY</code> and a provider-verified <code>MAIL_FROM_ADDRESS</code> (domain verified via SPF/DKIM).
-                        </p>
-                    @endif
-                    <div class="form-group">
-                        <label for="emailRecipientMode">Recipients</label>
-                        <select name="send_to_all" id="emailRecipientMode">
-                            <option value="1">All suppliers</option>
-                            <option value="0">Selected suppliers</option>
-                        </select>
-                    </div>
-                    <fieldset class="supplier-email-choices" id="emailSupplierChoices" hidden>
-                        <legend>Select suppliers (each receives a separate email)</legend>
-                        @foreach ($suppliers as $supplier)
-                            @if ($supplier->email)
-                                <label class="supplier-email-choice">
-                                    <input type="checkbox" name="supplier_ids[]" value="{{ $supplier->id }}">
-                                    <span>{{ $supplier->name }} <small>{{ $supplier->email }}</small></span>
-                                </label>
-                            @endif
-                        @endforeach
-                    </fieldset>
-                    <div class="form-group">
-                        <label for="emailSubject">Subject</label>
-                        <input type="text" name="subject" id="emailSubject" maxlength="255" value="{{ old('subject') }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="emailBody">Message</label>
-                        <textarea name="body" id="emailBody" rows="7" maxlength="5000" required>{{ old('body') }}</textarea>
-                    </div>
-                    <p class="form-help">Messages are delivered individually, so supplier email addresses are not shared with other recipients.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeEmailSuppliersModal()">Cancel</button>
-                    <button class="btn btn-primary" type="submit" @disabled(! $mailDeliveryConfigured) @if (! $mailDeliveryConfigured) title="Email delivery is not configured on this deployment yet" @endif><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send email</button>
                 </div>
             </form>
         </div>

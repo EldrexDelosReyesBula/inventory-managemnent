@@ -68,7 +68,6 @@ Without it, scheduled pushes silently never happen. See
 |---|---|
 | `ONEPASS_NOTIFICATIONS_ENABLED=true`, `ONEPASS_ACCESS_TOKEN=…`, `ONEPASS_NOTIFICATION_CATEGORY=inventory` | In-app OnePass notifications (needs approved scope + declared category) |
 | `ONEPASS_ANALYTICS_ENABLED=true`, `ONEPASS_SERVICE_TOKEN=…` (+ scheduler cron) | Admin Dashboard metrics/health + CardShell |
-| `MAIL_MAILER=smtp` + `MAIL_*` (or SES/Postmark/Resend keys) | Supplier email campaigns |
 | `CACHE_STORE=database\|redis` (+ backing service/URL) | Persistent revocation/operator caches across deploys |
 
 Redeploy (or “Manual Deploy”) after env changes so Laravel reloads config.
@@ -105,7 +104,7 @@ Redeploy (or “Manual Deploy”) after env changes so Laravel reloads config.
 - [ ] `GET /up` healthy; `/login` renders with the crimson OnePass button
 - [ ] Sign in via OnePass → dashboard loads with real Firestore data (or empty workspace, no errors)
 - [ ] Add product → Stock In → Stock Out → ledger entries appear; notifications bell updates
-- [ ] Create + receive a purchase order (partial receipt), supplier add/edit, one test supplier email
+- [ ] Create + receive a purchase order (partial receipt), supplier add/edit
 - [ ] Settings save persists across sign-out/sign-in
 - [ ] Sign out → protected URL redirects to `/login`
 - [ ] (If enabled) OnePass notification received; analytics visible in Admin Dashboard; webhook test event returns 200

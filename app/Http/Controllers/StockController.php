@@ -164,10 +164,16 @@ class StockController extends Controller
                 'page' => 'stock',
             ];
         }
+        // Audience policy: threshold alerts (critical/low/approaching) are
+        // broadcast to every app user (user_id null); routine movement
+        // notices belong to the actor only (user_id = actor's OnePass sub).
+        $onePassUserId = (string) $request->session()->get('onepass_user.sub', '');
+        $isThresholdAlert = $crossedCriticalThreshold || $crossedLowStockThreshold || $crossedEarlyWarningThreshold;
         $notification += [
             'product_id' => (string) $item['id'],
             'sku' => (string) $item['sku'],
             'quantity' => (int) $item['quantity'],
+            'user_id' => $isThresholdAlert ? null : $onePassUserId,
             'created_at' => $createdAt,
             'read_at' => null,
         ];
@@ -186,9 +192,13 @@ class StockController extends Controller
         }
 
         $item['reorder_point'] = $reorderPoint;
-        $onePassUserId = (string) $request->session()->get('onepass_user.sub', '');
         if ($crossedCriticalThreshold) {
-            $onePassNotifications->sendCriticalStockAlert($item, $criticalThreshold, $onePassUserId);
+            // Critical means the whole workspace must know: push to every
+            // known member (directory recorded at sign-in), not just the
+            // actor who triggered the crossing.
+            foreach ($this->criticalAlertRecipients($firestore, $onePassUserId) as $recipientId) {
+                $onePassNotifications->sendCriticalStockAlert($item, $criticalThreshold, $recipientId);
+            }
         } elseif ($crossedLowStockThreshold) {
             $onePassNotifications->sendLowStockAlert($item, $onePassUserId);
         } elseif ($crossedEarlyWarningThreshold) {
@@ -199,5 +209,34 @@ class StockController extends Controller
 
         $sign = $type === 'in' ? '+' : '−';
         return redirect()->route('stock.index')->with('success', "Stock {$type} recorded: {$sign}{$quantity} pcs for '{$item['name']}'.");
+    }
+
+    /**
+     * Recipients for a critical-stock OnePush: every known member
+     * (directory recorded at sign-in), with the actor always included
+     * even if the directory lookup fails or misses them.
+     *
+     * @return array<int, string>
+     */
+    private function criticalAlertRecipients(FirestoreStore $firestore, string $actorId): array
+    {
+        try {
+            $ids = collect($firestore->all('members'))
+                ->pluck('sub')
+                ->map(fn ($sub): string => (string) $sub)
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        } catch (\Throwable $exception) {
+            report($exception);
+            $ids = [];
+        }
+
+        if ($actorId !== '' && ! in_array($actorId, $ids, true)) {
+            $ids[] = $actorId;
+        }
+
+        return $ids;
     }
 }

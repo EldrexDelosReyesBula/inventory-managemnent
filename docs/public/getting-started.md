@@ -42,6 +42,8 @@ in ICS IMS — your verified OnePass profile is managed in OnePass itself.
 
 The bell icon shows a count of unread alerts (low stock, critical restocks,
 and movement notices). Select it to read details and mark items as read.
+Critical alerts are shared with every ICS IMS member; routine movement
+notices are shown only to the member who recorded the movement.
 Stock alerts can also be delivered to your OnePass inbox when enabled by an
 administrator. For privacy, ICS IMS only ever *sends* alerts to OnePass — it
 cannot read your OnePass inbox, so notifications from other apps and OnePass

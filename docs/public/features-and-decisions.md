@@ -12,7 +12,7 @@ decisions behind the system.
 | **Stock operations** | Receive (with partial purchase-order receipts) and dispatch with insufficient-stock protection; camera scanning, handheld scanners, typed SKUs, and live SKU search; full movement audit trail |
 | **Alerts** | Three-tier low-stock warnings (approaching → low → critical), topbar bell with unread counts, a dedicated Notifications page, and delivery to the member's OnePass inbox |
 | **Restocking** | Purchase orders with received/remaining tracking; one-tap restock orders from low-stock lists; optional automatic purchase orders for critical items |
-| **Suppliers** | Vendor directory with contacts and supplied items; individual email campaigns that never expose recipient addresses to each other |
+| **Suppliers** | Vendor directory with contacts and supplied items |
 | **Analytics** | Dashboard KPIs, 7-day activity chart and feed, and a Reports page with **daily / weekly / monthly / yearly** movement charts plus category share and stock health |
 | **Search** | System-wide live search (topbar) across products, suppliers, and purchase orders, jumping straight to the matching row |
 | **Export** | Real spreadsheet (.xlsx) export of the visible product rows, including a summary sheet |

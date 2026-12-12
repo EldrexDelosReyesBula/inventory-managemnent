@@ -13,7 +13,8 @@ model every member can rely on: collections, fields, and relationships.
 | `suppliers` | Vendor directory | One supplier |
 | `stock_movements` | Audit ledger | One receive/issue event |
 | `purchase_orders` | Restock orders | One order to a supplier |
-| `notifications` | In-app alerts | One alert for the workspace |
+| `notifications` | In-app alerts | One alert (broadcast, or targeted at one user via `user_id`) |
+| `members` | Known app members | One signed-in member (recorded at sign-in for critical-alert broadcasts) |
 | `settings` | Workspace preferences | The single `system` document |
 
 Document IDs are generated UUIDs (except `settings/system`). All timestamps

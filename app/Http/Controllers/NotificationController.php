@@ -13,8 +13,27 @@ class NotificationController extends Controller
     {
         $defaultThreshold = $settings->get($firestore)['low_stock_threshold'];
         $products = collect($firestore->all('products'))->keyBy('id');
-        $stored = collect($firestore->all('notifications'));
-        $storedMovementIds = $stored->pluck('movement_id')->filter()->flip();
+        // Audience policy: stored notifications carrying a user_id are
+        // routine movement notices for that actor only; notifications
+        // without one (threshold alerts, automations, legacy rows) are
+        // broadcast to every signed-in member.
+        try {
+            $currentUserId = (string) request()->session()->get('onepass_user.sub', '');
+        } catch (\Throwable) {
+            // No session bound (direct controller calls in tests): treat as
+            // an anonymous member — broadcasts only, no actor-targeted items.
+            $currentUserId = '';
+        }
+        $allStored = collect($firestore->all('notifications'));
+        // Dedupe legacy movements against ALL stored notifications (even
+        // another user's routine notice), or it would leak back into this
+        // user's feed as a synthesized legacy item.
+        $storedMovementIds = $allStored->pluck('movement_id')->filter()->flip();
+        $stored = $allStored->filter(function (array $item) use ($currentUserId): bool {
+            $userId = (string) ($item['user_id'] ?? '');
+
+            return $userId === '' || $userId === $currentUserId;
+        });
         $storedAlertKeys = $stored
             ->sortByDesc(fn (array $item) => $item['created_at'] ?? '')
             ->filter(fn (array $item): bool => in_array($item['type'] ?? '', [

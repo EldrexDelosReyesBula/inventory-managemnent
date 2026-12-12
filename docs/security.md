@@ -80,7 +80,7 @@ This is a deliberate single-depot design. Consequences and controls:
 | `ONEPASS_CLIENT_SECRET` | Host secret store | Blade/JS, authorize URLs, logs |
 | `ONEPASS_ACCESS_TOKEN`, `ONEPASS_SERVICE_TOKEN` | Host secret store | Anything browser-visible |
 | Firebase service-account JSON | `storage/app/firebase/` (local) or `/etc/secrets/` (Render) | Git (ignored patterns), issues/chat |
-| Mail/SMTP passwords, API keys | Host secret store | Supplier email content |
+| Mail/SMTP passwords, API keys | Host secret store | Not used by any feature currently (supplier email removed) |
 
 The session holds `onepass_access_token` **server-side only** (used for
 operator-access checks); it is never rendered into Blade/JS. `.env` files are
@@ -121,9 +121,6 @@ every commit/deploy.
   and `page` fields are allowlisted on read before reaching the browser.
 - **CSRF:** all browser mutations are POST/PUT/DELETE with Laravel tokens;
   the sole exemption is the signed webhook above.
-- **Supplier email privacy:** campaigns send one message per recipient (no
-  Cc/Bcc/group send), capped at 100; a `log`/`array` mailer refuses instead
-  of pretending to deliver.
 - **Camera:** barcode scanning uses `getUserMedia` only in secure contexts
   (HTTPS/localhost); denial falls back to manual/scanner entry — no data is
   sent anywhere until a SKU lookup is submitted.

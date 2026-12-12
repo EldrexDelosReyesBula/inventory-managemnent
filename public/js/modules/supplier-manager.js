@@ -120,16 +120,6 @@ export function closeReorderModal() {
     document.getElementById('reorderModal')?.classList.remove('show');
 }
 
-export function openEmailSuppliersModal() {
-    const modal = document.getElementById('emailSuppliersModal');
-    modal?.classList.add('show');
-    document.getElementById('emailSubject')?.focus();
-}
-
-export function closeEmailSuppliersModal() {
-    document.getElementById('emailSuppliersModal')?.classList.remove('show');
-}
-
 export function closeCriticalStockModal() {
     document.getElementById('criticalStockModal')?.classList.remove('show');
 }
@@ -141,7 +131,7 @@ export function closeCriticalStockModal() {
  */
 export function initSupplierManager() {
     // Backdrop click dismissal for supplier modals
-    ['addSupplierModal', 'editSupplierModal', 'stockInModal', 'reorderModal', 'emailSuppliersModal', 'criticalStockModal'].forEach((modalId) => {
+    ['addSupplierModal', 'editSupplierModal', 'stockInModal', 'reorderModal', 'criticalStockModal'].forEach((modalId) => {
         const modal = document.getElementById(modalId);
         if (modal) {
             modal.addEventListener('click', (event) => {
@@ -151,20 +141,6 @@ export function initSupplierManager() {
             });
         }
     });
-
-    const recipientMode = /** @type {HTMLSelectElement|null} */ (document.getElementById('emailRecipientMode'));
-    const recipientList = document.getElementById('emailSupplierChoices');
-    const updateRecipientList = () => {
-        if (!recipientMode || !recipientList) return;
-        const selected = recipientMode.value === 'selected';
-        recipientList.hidden = !selected;
-        recipientList.querySelectorAll('input[name="supplier_ids[]"]').forEach((input, index) => {
-            /** @type {HTMLInputElement} */ (input).disabled = !selected;
-            /** @type {HTMLInputElement} */ (input).required = selected && index === 0;
-        });
-    };
-    recipientMode?.addEventListener('change', updateRecipientList);
-    updateRecipientList();
 
     const criticalStockModal = document.getElementById('criticalStockModal');
     if (criticalStockModal?.dataset.autoOpen === 'true') {
@@ -178,7 +154,6 @@ export function initSupplierManager() {
             closeEditSupplierModal();
             closeStockInModal();
             closeReorderModal();
-            closeEmailSuppliersModal();
             closeCriticalStockModal();
         }
     });

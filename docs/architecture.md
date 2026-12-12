@@ -57,7 +57,7 @@ flowchart TB
 | `InventoryController` | `/`, `/dashboard`, `/inventory`, `/purchase-orders` | Dashboard aggregates; `renderView()` composes every tab from Firestore |
 | `ProductController` | `/products*` | Catalog CRUD, SKU lookup JSON (`show`, `lookup`) |
 | `StockController` | `/stock`, `/stock/in`, `/stock/out`, `/stock/{id}/reorder` | Atomic stock adjustment + PO creation |
-| `SupplierController` | `/suppliers*` | Directory CRUD + privacy-preserving email campaigns |
+| `SupplierController` | `/suppliers*` | Supplier directory CRUD |
 | `ReportController` | `/reports` | Delegates to `InventoryController::renderView('reports')` |
 | `SettingController` | `/settings` | Shared workspace settings (Firestore) + session-only display identity |
 | `NotificationController` | `/api/notifications*` | Polling feed (60 s) + mark-read |

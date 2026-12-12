@@ -43,7 +43,6 @@ validation errors (with old input). Validation rules are in
 | GET | `/purchase-orders` | `purchase-orders.index` | Purchase orders list |
 | GET | `/suppliers` | `suppliers.index` | Supplier directory |
 | POST | `/suppliers` | `suppliers.store` | Create supplier |
-| POST | `/suppliers/email` | `suppliers.email` | Send individual campaign emails (≤100) |
 | PUT | `/suppliers/{supplier}` | `suppliers.update` | Update supplier |
 | DELETE | `/suppliers/{supplier}` | `suppliers.destroy` | Delete supplier |
 | GET | `/inventory/manage` | `categories.index` | Inventory Management tab (categories) |

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FirestoreStore;
 use App\Services\OnePassAccessGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,35 @@ class OnePassAuthController extends Controller
             ]);
             $request->session()->put('admin_name', $profile['name'] ?? $profile['nickname'] ?? 'ICS member');
             $request->session()->put('admin_email', $profile['email'] ?? '');
+
+            // Remember this member (sub + display name only, no email) so
+            // critical stock alerts can be pushed to ALL app members, not
+            // just the user who happened to trigger the crossing. Best
+            // effort: a directory hiccup must never block sign-in.
+            try {
+                $firestore = app(FirestoreStore::class);
+                $memberId = hash('sha256', (string) $profile['sub']);
+                $seenAt = now()->toISOString();
+                $memberName = $profile['name'] ?? $profile['nickname'] ?? 'ICS member';
+                if ($firestore->find('members', $memberId)) {
+                    $firestore->update('members', $memberId, [
+                        'sub' => (string) $profile['sub'],
+                        'name' => $memberName,
+                        'last_seen_at' => $seenAt,
+                        'updated_at' => $seenAt,
+                    ]);
+                } else {
+                    $firestore->create('members', [
+                        'sub' => (string) $profile['sub'],
+                        'name' => $memberName,
+                        'last_seen_at' => $seenAt,
+                        'created_at' => $seenAt,
+                        'updated_at' => $seenAt,
+                    ], $memberId);
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
 
             return redirect()->intended(route('dashboard'));
         } catch (\Throwable $exception) {

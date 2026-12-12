@@ -56,18 +56,10 @@ Source of truth: [`.env.example`](../.env.example) (annotated) and
 
 ### Mail
 
-| Variable | Notes |
-|---|---|
-| `MAIL_MAILER` | `smtp`/`ses`/`postmark`/`resend` in production. `log`/`array`, a missing provider API key, or a placeholder From address make the supplier composer refuse to send (by design, with the specific reason shown) |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Sender identity shown to suppliers. The address must be verified with the provider (sending domain verified via SPF/DKIM); `hello@example.com`-style placeholders are refused. Supplier **replies** go to the signed-in member's OnePass email (Reply-To), so From stays the verified app sender |
-| `POSTMARK_API_KEY` / `RESEND_API_KEY` / `AWS_*` | Only for the matching mailer |
-
-> Supplier email is ordinary SMTP/API mail and is unrelated to OnePass
-> `notification.send`, which only pushes notifications inside OnePass to
-> signed-in ICS members (no email is involved). On Render the blueprint sets
-> `MAIL_MAILER=resend`; an operator still has to add `RESEND_API_KEY` and a
-> verified `MAIL_FROM_ADDRESS` in the Render dashboard before campaigns send.
+Supplier email campaigns were removed — **ICS IMS currently sends no email**,
+so no `MAIL_*` transport configuration is required in production. (OnePass
+`notification.send` below is unrelated: it pushes in-OnePass notifications
+to signed-in members, never email.)
 
 SQL `DB_*` variables are **not** needed in production (Firestore is the
 store); they exist only for legacy migrations/tests.
@@ -81,9 +73,8 @@ store); they exist only for legacy migrations/tests.
 - [ ] Sessions: cookie + encrypted + secure + lax (Render blueprint already sets these)
 - [ ] Scheduler running every minute (next section) if analytics push is enabled
 - [ ] Optional integrations scoped: `notification.send` approved + category declared; analytics service token with admin scopes; webhook URL registered (`{APP_URL}/webhooks/onepass`); CardShell card approved at OnePass `/admin/cardshell`
-- [ ] Mail transport configured and a test supplier email delivered (if campaigns are used)
 - [ ] Scheduled Firestore exports enabled + one test restore completed (next section)
-- [ ] Smoke test: sign in, add product, stock in, stock out, PO create/receive, notification bell, supplier email, settings save, sign out
+- [ ] Smoke test: sign in, add product, stock in, stock out, PO create/receive, notification bell, settings save, sign out
 - [ ] Custom domain? Update `APP_URL`, `ONEPASS_REDIRECT_URI`, **and** the OnePass console together, then re-test sign-in
 
 ## Scheduler (required for scheduled pushes)
@@ -160,7 +151,7 @@ maintenance, stop writes (or accept the delta), restore, then smoke-test.
 | Analytics stale in Admin Dashboard | Scheduler actually running? `ONEPASS_ANALYTICS_ENABLED` + token? Run `onepass:push-analytics --force` manually and read output |
 | User says “access revoked” but shouldn't be | Check webhook receiver logs; re-consent sign-in clears revocation; verify `CACHE_STORE` persistence (revocations vanish on cache flush) |
 | Webhooks get 401 | Console signing uses current `ONEPASS_CLIENT_SECRET`; clock skew >5 min on server |
-| Supplier emails fail | `MAIL_MAILER` is a real transport (`log/array` refuse by design); check provider credentials/quota; sent/failed counts in the flash message |
+| Supplier email | Feature removed — the app sends no email; supplier addresses are directory contact details only |
 
 ## Scaling notes
 
