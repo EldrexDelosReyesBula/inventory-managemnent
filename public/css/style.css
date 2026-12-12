@@ -2029,6 +2029,7 @@ body { background: var(--background); color: var(--foreground); }
 
 /* ---- Sidebar (Lyra: flat, sharp active bar) ---- */
 .side-link, .side-sub-link { border-radius: 0; position: relative; }
+a.side-link { text-decoration: none; }
 .side-link.active { background: rgba(156,46,57,.22); }
 .side-link.active::before { width: 3px; border-radius: 0; background: #e06571; }
 .side-sub-link.active { border-radius: 0; }
