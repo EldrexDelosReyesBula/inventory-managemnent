@@ -31,12 +31,12 @@ use Illuminate\Support\Facades\Route;
 // without rendering the login/dashboard pages on every check.
 Route::get('/ping', fn () => response()->json([
     'status' => 'ok',
-    'service' => 'stockroom',
+    'service' => 'ics-ims',
     'time' => now()->toISOString(),
 ])->header('Cache-Control', 'no-store'))->name('health.ping');
 Route::get('/healthz', fn () => response()->json([
     'status' => 'ok',
-    'service' => 'stockroom',
+    'service' => 'ics-ims',
     'time' => now()->toISOString(),
 ])->header('Cache-Control', 'no-store'))->name('health.z');
 

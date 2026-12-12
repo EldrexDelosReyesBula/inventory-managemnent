@@ -1,4 +1,4 @@
-# Stockroom — Inventory System
+# ICS IMS — Inventory System
 
 A web-based inventory management system for store managers and warehouse staff:
 product catalog, suppliers, stock in/out with a full audit ledger, purchase

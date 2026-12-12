@@ -22,8 +22,8 @@ class PublicDocsController extends Controller
     /** @var array<string, array{title:string, description:string, icon:string, file:string, topics:array<int,string>}> */
     public const DOCS = [
         'overview' => [
-            'title' => 'Stockroom Overview',
-            'description' => 'What Stockroom is, who it is for, and everything the workspace can do.',
+            'title' => 'ICS IMS Overview',
+            'description' => 'What ICS IMS is, who it is for, and everything the workspace can do.',
             'icon' => 'fa-solid fa-layer-group',
             'file' => 'overview.md',
             'topics' => ['Workspace', 'Features', 'Access'],
@@ -51,7 +51,7 @@ class PublicDocsController extends Controller
         ],
         'system-architecture' => [
             'title' => 'System Architecture & Design',
-            'description' => 'How Stockroom is built: layers, request lifecycle, identity, integrations, and operations.',
+            'description' => 'How ICS IMS is built: layers, request lifecycle, identity, integrations, and operations.',
             'icon' => 'fa-solid fa-diagram-project',
             'file' => 'system-architecture.md',
             'topics' => ['Architecture', 'Security', 'Integrations'],

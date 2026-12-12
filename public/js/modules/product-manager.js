@@ -314,7 +314,7 @@ async function exportVisibleProducts() {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = match?.[1] || `stockroom-products-${new Date().toISOString().slice(0, 10)}.xlsx`;
+        anchor.download = match?.[1] || `ics-ims-products-${new Date().toISOString().slice(0, 10)}.xlsx`;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();

@@ -1,8 +1,8 @@
 <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
     <div class="sidebar-header">
-        <button class="sidebar-brand" type="button" onclick="showPage('dashboard')" aria-label="Stockroom dashboard">
+        <button class="sidebar-brand" type="button" onclick="showPage('dashboard')" aria-label="ICS IMS dashboard">
             <span class="sidebar-brand-icon"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="42" height="42"></span>
-            <span class="sidebar-brand-copy"><strong>Stockroom</strong><small>INVENTORY WORKSPACE</small></span>
+            <span class="sidebar-brand-copy"><strong>ICS IMS</strong><small>INVENTORY WORKSPACE</small></span>
         </button>
         <button class="sidebar-close-btn" type="button" onclick="closeSidebar()" aria-label="Close navigation"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>

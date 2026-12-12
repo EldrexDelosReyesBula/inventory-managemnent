@@ -1,6 +1,6 @@
 # Database Design
 
-Stockroom stores its workspace data in **Firestore** (accessed server-side
+ICS IMS stores its workspace data in **Firestore** (accessed server-side
 through the REST API with a service account). This page documents the data
 model every member can rely on: collections, fields, and relationships.
 

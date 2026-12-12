@@ -11,8 +11,8 @@ class PublicDocsTest extends TestCase
     {
         $this->get(route('docs.index'))
             ->assertOk()
-            ->assertSee('Stockroom documentation')
-            ->assertSee('Stockroom Overview')
+            ->assertSee('ICS IMS documentation')
+            ->assertSee('ICS IMS Overview')
             ->assertSee('Getting Started')
             ->assertSee('Using Inventory')
             ->assertSee('Reports &amp; Analytics', false)
@@ -116,7 +116,7 @@ class PublicDocsTest extends TestCase
 
     public function test_uptime_ping_endpoints_are_public_and_lightweight(): void
     {
-        $this->get('/ping')->assertOk()->assertJson(['status' => 'ok', 'service' => 'stockroom']);
+        $this->get('/ping')->assertOk()->assertJson(['status' => 'ok', 'service' => 'ics-ims']);
         $this->get('/healthz')->assertOk()->assertJson(['status' => 'ok']);
     }
 

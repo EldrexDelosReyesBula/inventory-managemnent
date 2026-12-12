@@ -1,6 +1,6 @@
 # API & Route Reference
 
-Stockroom is a server-rendered app, not a public REST API. “Endpoints” below
+ICS IMS is a server-rendered app, not a public REST API. “Endpoints” below
 are its web routes: HTML pages + redirects for humans, and four JSON/webhook
 contracts for the browser and OnePass. All routes except login, the OAuth
 callback, the webhook, and `/up` require a valid OnePass session
@@ -91,7 +91,7 @@ and `page` are allowlisted server-side before serialization.
 
 ## Webhook: `POST /webhooks/onepass`
 
-OnePass → Stockroom revocation events. No session; CSRF-exempt by route
+OnePass → ICS IMS revocation events. No session; CSRF-exempt by route
 pattern (`webhooks/*`), protected instead by signature verification.
 
 **Headers**

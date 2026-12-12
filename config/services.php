@@ -44,7 +44,7 @@ return [
         'notifications' => [
             'enabled' => (bool) env('ONEPASS_NOTIFICATIONS_ENABLED', false),
             'access_token' => env('ONEPASS_ACCESS_TOKEN'),
-            'source_app' => env('ONEPASS_NOTIFICATION_SOURCE_APP', 'Stockroom'),
+            'source_app' => env('ONEPASS_NOTIFICATION_SOURCE_APP', 'ICS IMS'),
             // Must match a category declared in the OnePass Developer Console manifest.
             'category' => env('ONEPASS_NOTIFICATION_CATEGORY', 'inventory'),
         ],

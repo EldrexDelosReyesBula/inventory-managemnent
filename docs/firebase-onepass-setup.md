@@ -1,19 +1,19 @@
 # OnePass & Firestore Setup
 
 Step-by-step registration and configuration for the two external systems
-Stockroom depends on. Behavior contracts for the deeper integrations are in
+ICS IMS depends on. Behavior contracts for the deeper integrations are in
 [OnePass deep integration](onepass-integration.md); the security rationale is
 in [Security](security.md).
 
 ## Part 1 — OnePass sign-in
 
-Stockroom uses the **OAuth 2.0 authorization-code flow with PKCE (S256)**.
+ICS IMS uses the **OAuth 2.0 authorization-code flow with PKCE (S256)**.
 The client secret is used only server-side; never add it to Blade,
 JavaScript, or a committed file.
 
 ### Register the app in the OnePass Developer Console
 
-1. Create/register the Stockroom app and copy its **Client ID** and
+1. Create/register the ICS IMS app and copy its **Client ID** and
    **Client Secret** into the host's env (`ONEPASS_CLIENT_ID`,
    `ONEPASS_CLIENT_SECRET`).
 2. Register this **exact** redirect URI (must match `ONEPASS_REDIRECT_URI`
@@ -37,7 +37,7 @@ classes `onepass-btn onepass-btn--crimson`, label “Sign in with OnePass”,
 20×20 logo). Two deliberate deviations from the raw copy-paste snippet, both
 required for a secure production deployment:
 
-| Snippet detail | Stockroom implementation | Why |
+| Snippet detail | ICS IMS implementation | Why |
 |---|---|---|
 | Authorize URL with `YOUR_CLIENT_ID` / `YOUR_REDIRECT` placeholders, no PKCE/`state` | `href="{{ route('onepass.redirect') }}"` → `OnePassAuthController` builds the authorize URL with PKCE S256 + `state` and exchanges the code server-side | Placeholder links cannot work and would bypass CSRF/PKCE protections; secrets must never reach the browser |
 | Hotlinked logo `https://ebula.neocities.org/onepass/assets/onepass-logo.png` | Local copy at `public/images/login/onepass-logo.png` (same official mark, whitened by the official `brightness(0) invert(1)` filter) | No third-party hotlink dependency, consistent CSP, works offline/behind proxies. To switch back to the hosted asset, change only the `img src` in `resources/views/auth/login.blade.php` |
@@ -55,7 +55,7 @@ error on `/login`; details are in server logs only.
 
 ## Part 2 — OnePass notifications (optional)
 
-Stockroom can send in-app OnePass notifications to the signed-in user for
+ICS IMS can send in-app OnePass notifications to the signed-in user for
 stock movements and low/critical threshold crossings. Disabled by default;
 inventory updates continue if delivery fails.
 
@@ -68,7 +68,7 @@ inventory updates continue if delivery fails.
    ```env
    ONEPASS_NOTIFICATIONS_ENABLED=true
    ONEPASS_ACCESS_TOKEN=your-approved-server-access-token
-   ONEPASS_NOTIFICATION_SOURCE_APP=Stockroom
+   ONEPASS_NOTIFICATION_SOURCE_APP=ICS IMS
    ONEPASS_NOTIFICATION_CATEGORY=inventory
    ```
 
@@ -100,7 +100,7 @@ The push is scheduled every 15 minutes — **the host scheduler must run**
 
 Register `{APP_URL}/webhooks/onepass` as the app webhook URL in the
 Developer Console. OnePass signs payloads with the app client secret
-(`X-OnePass-Signature: t=…,v1=…`, 5-minute replay tolerance); Stockroom
+(`X-OnePass-Signature: t=…,v1=…`, 5-minute replay tolerance); ICS IMS
 verifies and revokes access for `app.revoked`, `user.deleted`,
 `token.revoked`, and deactivating `user.status_changed` events (see
 [Data flow](data-flow.md#9-onepass-webhook-flow-revocation) and

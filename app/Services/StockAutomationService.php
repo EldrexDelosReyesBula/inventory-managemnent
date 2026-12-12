@@ -9,7 +9,7 @@ use Carbon\Carbon;
  *  - daily low-stock digest notification
  *  - auto purchase orders for critical-stock products with a supplier
  *  - stale-stock alerts for products not moved in 30 days
- * Results surface as Stockroom notifications (local + bell/panel).
+ * Results surface as ICS IMS notifications (local + bell/panel).
  */
 class StockAutomationService
 {

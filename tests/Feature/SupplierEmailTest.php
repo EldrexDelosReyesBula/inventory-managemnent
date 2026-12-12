@@ -11,7 +11,7 @@ class SupplierEmailTest extends TestCase
 {
     public function test_campaign_sends_individual_messages_to_all_suppliers(): void
     {
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'stockroom@sender.test']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'icsims@sender.test']);
         $suppliers = [
             ['id' => 'supplier-1', 'name' => 'North Supply', 'email' => 'north@example.test'],
             ['id' => 'supplier-2', 'name' => 'South Supply', 'email' => 'south@example.test'],
@@ -43,7 +43,7 @@ class SupplierEmailTest extends TestCase
 
     public function test_campaign_replies_go_to_signed_in_member_email(): void
     {
-        config(['mail.default' => 'smtp', 'mail.from.address' => 'stockroom@sender.test']);
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'icsims@sender.test']);
         $firestore = Mockery::mock(FirestoreStore::class);
         $firestore->shouldReceive('all')->once()->with('suppliers')->andReturn([
             ['id' => 'supplier-1', 'name' => 'North Supply', 'email' => 'north@example.test'],
@@ -96,7 +96,7 @@ class SupplierEmailTest extends TestCase
     {
         config([
             'mail.default' => 'resend',
-            'mail.from.address' => 'stockroom@sender.test',
+            'mail.from.address' => 'icsims@sender.test',
             'services.resend.key' => null,
         ]);
         $firestore = Mockery::mock(FirestoreStore::class);

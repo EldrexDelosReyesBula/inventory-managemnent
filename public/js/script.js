@@ -59,7 +59,7 @@ const initAll = () => {
         try {
             init();
         } catch (error) {
-            console.error(`[stockroom] ${init.name || 'module'} failed to initialize`, error);
+            console.error(`[ics-ims] ${init.name || 'module'} failed to initialize`, error);
         }
     });
 };

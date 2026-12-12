@@ -31,7 +31,7 @@ normalizes Render's `APP_KEY`, and runs `php artisan optimize`).
    contents. The Blueprint sets
    `FIREBASE_CREDENTIALS=/etc/secrets/firebase-service-account.json`.
 4. **Verify generated/preset env** (from `render.yaml`): `APP_ENV=production`,
-   `APP_DEBUG=false`, `APP_NAME=Stockroom`, `APP_URL` +
+   `APP_DEBUG=false`, `APP_NAME=ICS IMS`, `APP_URL` +
    `ONEPASS_REDIRECT_URI` = `https://inventory-managemnent.onrender.com`
    (+ `/auth/onepass/callback`), `APP_TIMEZONE=Asia/Manila`,
    `LOG_CHANNEL=stderr`, cookie/encrypted/secure/lax sessions,

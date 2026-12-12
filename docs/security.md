@@ -1,6 +1,6 @@
 # Security Model
 
-Stockroom's security rests on three pillars: **OnePass verifies identity**,
+ICS IMS's security rests on three pillars: **OnePass verifies identity**,
 **the Laravel server is the only path to data**, and **secrets never leave
 the server**. This document states the model, the controls, and the known
 limits — read it before changing auth, framing, or data access.
@@ -53,7 +53,7 @@ This is a deliberate single-depot design. Consequences and controls:
   `CACHE_STORE` to survive deploys (see Operations).
 - **Tool Operator detection** (`OnePassOperatorService`) reports effective
   OnePass permissions in the profile panel. It is *detection/display only* —
-  it does not gate any Stockroom action. If you add privileged actions,
+  it does not gate any ICS IMS action. If you add privileged actions,
   enforce permissions server-side before acting (fail-closed), and treat the
   cached result (default 30 s TTL) accordingly.
 - **Multi-tenancy/shared data:** all signed-in users share one catalog,

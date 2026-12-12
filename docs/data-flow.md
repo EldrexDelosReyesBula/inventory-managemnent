@@ -1,6 +1,6 @@
 # System Data Flow
 
-How information moves through Stockroom. Companion docs:
+How information moves through ICS IMS. Companion docs:
 [Architecture](architecture.md) · [Database](database.md) · [API reference](api-reference.md)
 
 ## 1. General request lifecycle
@@ -36,7 +36,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor U as User
-    participant L as Stockroom login page
+    participant L as ICS IMS login page
     participant C as OnePassAuthController
     participant OP as OnePass
     U->>L: Click “Sign in with OnePass” (.onepass-btn)

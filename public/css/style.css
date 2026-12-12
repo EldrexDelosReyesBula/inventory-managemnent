@@ -1322,7 +1322,7 @@ code {
 .text-success{ color: var(--clr-success) !important; }
 .fw-600      { font-weight: 600 !important; }
 
-/* Stockroom redesign: compact inventory workspace with OnePass crimson identity. */
+/* ICS IMS redesign: compact inventory workspace with OnePass crimson identity. */
 :root {
     --brand-50:#fff5f5; --brand-100:#ffe5e5; --brand-200:#fecaca;
     --brand-400:#d65b64; --brand-500:#a92a35; --brand-600:#8c1d27; --brand-700:#731720;
@@ -1377,7 +1377,7 @@ table.simple-table td { padding:10px 12px; }
 @media (max-width:768px) { .main-column { margin-left:0; padding-left:0; } }
 
 /* ============================================================
-   STOCKROOM PRODUCT UI — responsive workspace refresh
+   ICS IMS PRODUCT UI — responsive workspace refresh
    ============================================================ */
 :root {
     --brand-50:#fff4f4; --brand-100:#ffe5e6; --brand-200:#f8c7cb;

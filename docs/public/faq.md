@@ -1,15 +1,15 @@
 # Frequently Asked Questions
 
-## Who can use Stockroom?
+## Who can use ICS IMS?
 
 ICS members and officers signed in with a verified **OnePass** account.
 If you cannot sign in, confirm your OnePass account is active and approved
-for the organization, then try again from the Stockroom login page.
+for the organization, then try again from the ICS IMS login page.
 
-## Do I need a separate Stockroom password?
+## Do I need a separate ICS IMS password?
 
-No. Stockroom uses OnePass single sign-on, so there is no second password
-to create, reset, or remember — and Stockroom never sees your password.
+No. ICS IMS uses OnePass single sign-on, so there is no second password
+to create, reset, or remember — and ICS IMS never sees your password.
 
 ## Where is inventory data kept?
 
@@ -19,14 +19,14 @@ publish any inventory data.
 
 ## Can I use it on my phone?
 
-Yes. Stockroom is responsive: on mobile you get a bottom tab bar (Home,
+Yes. ICS IMS is responsive: on mobile you get a bottom tab bar (Home,
 Inventory, Add, Analytics, Settings) and the notification/profile controls
 stay at the top-right of the header. Camera barcode scanning works on
 supported mobile browsers.
 
 ## Why was my stock-out refused?
 
-Stockroom will not let a dispatch exceed the available quantity, so counts
+ICS IMS will not let a dispatch exceed the available quantity, so counts
 can never go negative. Receive the delivery first (Stock In), or correct
 the dispatched quantity.
 
@@ -51,7 +51,7 @@ Open your profile menu at the top-right of the header and choose
 
 ## Service status and uptime monitoring
 
-Administrators monitor Stockroom with UptimeRobot. The monitor should ping
+Administrators monitor ICS IMS with UptimeRobot. The monitor should ping
 the lightweight **`GET /ping`** endpoint (also available as `/healthz`),
 which returns a tiny JSON `{"status": "ok"}` response — no page rendering,
 no database work. That keeps the free-tier host awake between real visits

@@ -1,17 +1,17 @@
 # User Guide — Day-to-Day Operations
 
 For warehouse staff and inventory operators. You need a campus **OnePass**
-account; Stockroom has no separate password.
+account; ICS IMS has no separate password.
 
 ## Signing in and out
 
-1. Open Stockroom. If you are not signed in, you are sent to the login page.
+1. Open ICS IMS. If you are not signed in, you are sent to the login page.
 2. Click **Sign in with OnePass** (the crimson button). You are redirected to
    OnePass to authenticate/consent, then returned automatically.
 3. To sign out, use **Logout** in your profile menu (top-right). This clears
-   your Stockroom session only; your OnePass account itself is managed in OnePass.
+   your ICS IMS session only; your OnePass account itself is managed in OnePass.
 
-> Display name/email shown in Stockroom come from OnePass at sign-in. You can
+> Display name/email shown in ICS IMS come from OnePass at sign-in. You can
 > change the *display* copy in Settings for this session, but your verified
 > OnePass identity is managed by your campus account.
 
@@ -26,7 +26,7 @@ activity. Clicking a stat/alert area takes you to the relevant tab.
 **Add a product:** Products → Add Product. Fill in name, category, quantity,
 price, location (blank = workspace default location), and optionally assign
 the official supplier and a custom reorder point. **SKU may be left blank** —
-Stockroom generates a unique one. SKUs are unique (case-insensitive).
+ICS IMS generates a unique one. SKUs are unique (case-insensitive).
 
 **Edit:** row action → Edit. Same rules; SKU uniqueness is re-checked.
 **Delete:** removes the catalog entry (its movement history stays in the
@@ -139,7 +139,7 @@ horizontally. Camera scanning works on mobile browsers that grant camera access.
 |---|---|
 | “OnePass sign-in is not configured yet.” | Administrator has not set `ONEPASS_CLIENT_ID` — contact admin |
 | Sign-in loops back to login with an error | OnePass rejected the request (wrong redirect URI/scopes) or OnePass is down — retry, then contact admin with the time |
-| “Your OnePass access to Stockroom was revoked.” | OnePass sent a revocation webhook (app disconnected/disabled). Reconnect/re-consent in OnePass, then sign in again |
+| “Your OnePass access to ICS IMS was revoked.” | OnePass sent a revocation webhook (app disconnected/disabled). Reconnect/re-consent in OnePass, then sign in again |
 | Camera won't start | Not HTTPS (or not localhost), permission denied, or no camera — use manual SKU entry or a handheld scanner |
 | “No product matches that SKU” | SKU typo or product not yet in catalog — add the product first |
 | “Insufficient stock” | Requested > on hand; check the Available figure, receive stock first if needed |

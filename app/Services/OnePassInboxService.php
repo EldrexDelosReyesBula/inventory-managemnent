@@ -151,7 +151,8 @@ class OnePassInboxService
         if (str_contains($haystack, 'report')) {
             return ['fa-chart-column', 'info'];
         }
-        if (str_contains($haystack, 'inventory') || str_contains($haystack, 'stockroom') || str_contains($haystack, 'stock')) {
+        // 'stockroom' kept for notifications sent before the ICS IMS rename.
+        if (str_contains($haystack, 'inventory') || str_contains($haystack, 'ics ims') || str_contains($haystack, 'stockroom') || str_contains($haystack, 'stock')) {
             return ['fa-box-open', 'info'];
         }
 

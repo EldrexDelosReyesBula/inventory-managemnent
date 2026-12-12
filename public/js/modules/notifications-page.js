@@ -1,7 +1,7 @@
 /**
  * @file notifications-page.js
  * @description Dedicated Notifications page: the member's OnePass inbox
- * (via the server-side /api/onepass/notifications proxy) and Stockroom
+ * (via the server-side /api/onepass/notifications proxy) and ICS IMS
  * alerts (via /api/notifications), with filters and mark-read actions.
  */
 
@@ -133,7 +133,7 @@ async function loadOnePass() {
         const data = await res.json();
 
         if (!data.configured) {
-            if (list) list.innerHTML = '<div class="notif-empty"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Your OnePass inbox is not available for this session. Stockroom alerts are on the other tab.</span></div>';
+            if (list) list.innerHTML = '<div class="notif-empty"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Your OnePass inbox is not available for this session. ICS IMS alerts are on the other tab.</span></div>';
             setCount('onepassNotifCount', 0);
             return;
         }
@@ -142,7 +142,7 @@ async function loadOnePass() {
         setCount('onepassNotifCount', data.unread || 0);
         if (note) {
             note.textContent = data.error
-                ? 'OnePass could not be reached right now — showing Stockroom alerts below may help.'
+                ? 'OnePass could not be reached right now — showing ICS IMS alerts below may help.'
                 : `${data.unread || 0} unread in your OnePass inbox · delivered to your verified OnePass account.`;
         }
         if (list) {

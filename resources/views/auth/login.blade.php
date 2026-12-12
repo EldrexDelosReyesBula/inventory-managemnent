@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f6f7f9">
-    <title>Sign in · Stockroom</title>
+    <title>Sign in · ICS IMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -15,15 +15,15 @@
 </head>
 <body class="login-page">
     <main class="login-layout">
-        <section class="login-showcase" aria-label="Stockroom inventory workspace">
+        <section class="login-showcase" aria-label="ICS IMS inventory workspace">
             <div class="login-slideshow" aria-hidden="true">
                 <img class="login-slide is-active" src="{{ asset('images/login/hero-1.jpg') }}" alt="">
                 <img class="login-slide" src="{{ asset('images/login/hero-2.jpg') }}" alt="">
                 <img class="login-slide" src="{{ asset('images/login/hero-3.jpg') }}" alt="">
             </div>
-            <a class="login-brand" href="{{ route('login') }}" aria-label="Stockroom home">
+            <a class="login-brand" href="{{ route('login') }}" aria-label="ICS IMS home">
                 <span class="login-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="40" height="40"></span>
-                <span>Stockroom</span>
+                <span>ICS IMS</span>
             </a>
 
             <div class="login-visual" aria-hidden="true">
@@ -38,8 +38,8 @@
 
         <section class="login-panel" aria-labelledby="loginHeading">
             <div class="login-card">
-                <div class="login-card-top"><span class="login-mobile-brand"><span class="login-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="36" height="36"></span> Stockroom</span><span class="login-secure"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure sign in</span></div>
-                <p class="login-kicker">WELCOME TO STOCKROOM</p>
+                <div class="login-card-top"><span class="login-mobile-brand"><span class="login-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="36" height="36"></span> ICS IMS</span><span class="login-secure"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure sign in</span></div>
+                <p class="login-kicker">WELCOME TO ICS IMS</p>
                 <h1 id="loginHeading">Sign in to your workspace</h1>
                 <p class="login-copy">Continue with your campus account to manage inventory.</p>
                 @if (session('error'))
@@ -63,7 +63,7 @@
                 <div class="login-trust"><span class="login-trust-dot"></span><span>Your campus identity is verified securely through ICS OnePass.</span></div>
                 <div class="login-footer">Need access? Contact your inventory administrator.</div>
             </div>
-            <div class="login-panel-bottom"><span>Navotas Polytechnic College</span><span>Integrated Computer Society</span><span>© {{ now()->year }} Stockroom</span></div>
+            <div class="login-panel-bottom"><span>Navotas Polytechnic College</span><span>Integrated Computer Society</span><span>© {{ now()->year }} ICS IMS</span></div>
         </section>
     </main>
     <script src="{{ asset('js/login.js') }}?v={{ filemtime(public_path('js/login.js')) }}" defer></script>

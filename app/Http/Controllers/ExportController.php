@@ -90,7 +90,7 @@ class ExportController extends Controller
             ->addSheet('Summary', $summary)
             ->build();
 
-        $filename = 'stockroom-products-'.now()->format('Ymd-His').'.xlsx';
+        $filename = 'ics-ims-products-'.now()->format('Ymd-His').'.xlsx';
 
         return response($bytes, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

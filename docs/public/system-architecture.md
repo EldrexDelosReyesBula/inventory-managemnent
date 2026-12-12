@@ -1,6 +1,6 @@
 # System Architecture & Design
 
-This page explains, in public terms, how Stockroom is put together — the same
+This page explains, in public terms, how ICS IMS is put together — the same
 design every project member works with. Implementation details, credentials,
 and deployment runbooks are intentionally not published here.
 
@@ -8,7 +8,7 @@ and deployment runbooks are intentionally not published here.
 
 ```mermaid
 flowchart LR
-    Member["Member / officer<br/>(browser or phone)"] --> App["Stockroom web app<br/>Laravel + Blade workspace"]
+    Member["Member / officer<br/>(browser or phone)"] --> App["ICS IMS web app<br/>Laravel + Blade workspace"]
     App -->|"Sign-in (PKCE)"| OnePass["OnePass identity<br/>ICS single sign-on"]
     App -->|"Firestore REST<br/>(server-side service account)"| Store[("Workspace data<br/>Firestore")]
     App -->|"Stock alerts<br/>(Notification API)"| OnePass
@@ -25,7 +25,7 @@ flowchart LR
 | **Presentation** | A single-page workspace: Dashboard, Inventory, Stock In/Out, Suppliers, Reports & Analytics, Notifications, Settings, and Public Docs are sections of one shell with a sidebar (drawer on mobile), a sticky topbar, and a mobile bottom tab bar. |
 | **Application** | Server-side controllers and services own all business rules: stock adjustments are atomic, dispatches cannot exceed on-hand quantity, reorder thresholds decide alerts, and exports/search/notifications are computed on the server. |
 | **Data** | One managed document database (Firestore) holds products, suppliers, stock movements, purchase orders, notifications, and workspace settings. See [Database Design](database-design). |
-| **Identity** | OnePass OAuth 2.0/OIDC sign-in with PKCE. Stockroom keeps the resulting access token **server-side in the session only**; browsers never see OnePass credentials. |
+| **Identity** | OnePass OAuth 2.0/OIDC sign-in with PKCE. ICS IMS keeps the resulting access token **server-side in the session only**; browsers never see OnePass credentials. |
 | **Integrations** | OnePass Notification API for member alerts, analytics/health publishing for the Admin Dashboard, signed webhooks for revocations, and an embedded AdminShell canvas mode. |
 | **Operations** | A built-in scheduler runs the analytics push and stock automations. UptimeRobot pings the lightweight `/ping` endpoint to keep the free-tier host awake without rendering pages. |
 
@@ -34,7 +34,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant M as Member
-    participant A as Stockroom app
+    participant A as ICS IMS app
     participant O as OnePass
     participant D as Firestore
     M->>A: Open workspace
@@ -66,7 +66,7 @@ sequenceDiagram
 
 ## Deployment shape
 
-Stockroom runs as a single Laravel web service with configuration supplied
+ICS IMS runs as a single Laravel web service with configuration supplied
 through environment variables (OnePass client, Firebase project, feature
 toggles). There is no separate database server to administer — data lives
 in the managed document store behind the server-side service account.

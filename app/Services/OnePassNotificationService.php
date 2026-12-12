@@ -79,7 +79,7 @@ class OnePassNotificationService
             'body' => Str::limit($body, 5000, ''),
             'category' => config('services.onepass.notifications.category', 'inventory') ?: 'inventory',
             'priority' => in_array($priority, ['low', 'normal', 'high', 'urgent'], true) ? $priority : 'normal',
-            'source_app' => config('services.onepass.notifications.source_app', 'Stockroom'),
+            'source_app' => config('services.onepass.notifications.source_app', 'ICS IMS'),
             'meta' => [
                 'product_id' => (string) ($product['id'] ?? ''),
                 'sku' => (string) ($product['sku'] ?? ''),

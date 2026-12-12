@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stockroom — Inventory workspace')
+@section('title', 'ICS IMS — Inventory workspace')
 
 @section('content')
 
@@ -966,12 +966,12 @@
         </div>
     </section>
 
-    {{-- 11b. Notifications (OnePass inbox + Stockroom alerts) --}}
+    {{-- 11b. Notifications (OnePass inbox + ICS IMS alerts) --}}
     <section class="page {{ ($activePage ?? '') === 'notifications' ? 'active' : '' }}" id="notifications">
         <div class="page-header page-header-with-action">
             <div class="page-header-text">
                 <h1>Notifications</h1>
-                <p>Your OnePass inbox and Stockroom stock alerts in one place.</p>
+                <p>Your OnePass inbox and ICS IMS stock alerts in one place.</p>
             </div>
             <div class="page-header-actions">
                 <button type="button" class="btn btn-outline" id="notifMarkAllBtn">
@@ -986,7 +986,7 @@
                 <span class="notif-tab-count" id="onepassNotifCount" hidden>0</span>
             </button>
             <button type="button" class="notif-tab" data-notif-tab="alerts" role="tab" aria-selected="false">
-                <i class="fa-solid fa-bell" aria-hidden="true"></i> Stockroom alerts
+                <i class="fa-solid fa-bell" aria-hidden="true"></i> ICS IMS alerts
                 <span class="notif-tab-count" id="localNotifCount" hidden>0</span>
             </button>
         </div>
@@ -1024,7 +1024,7 @@
         <div class="card">
             <div class="settings-identity-note" role="note">
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                <span>Display name and email change only how your account appears in Stockroom. Your verified OnePass identity is managed by your campus account.</span>
+                <span>Display name and email change only how your account appears in ICS IMS. Your verified OnePass identity is managed by your campus account.</span>
             </div>
             <form method="POST" action="{{ route('settings.update') }}">
                 @csrf

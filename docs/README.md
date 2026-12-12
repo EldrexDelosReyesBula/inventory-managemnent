@@ -1,6 +1,6 @@
-# Stockroom Documentation
+# ICS IMS Documentation
 
-Production documentation for **Stockroom**, the ICS inventory management system
+Production documentation for **ICS IMS**, the ICS inventory management system
 (Laravel 12 + Firebase Cloud Firestore + OnePass single sign-on).
 
 | Audience | Start here |

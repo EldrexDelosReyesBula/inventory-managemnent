@@ -7,7 +7,7 @@
     <meta name="onepass-adminshell-origin" content="{{ config('services.onepass.adminshell.origin') }}">
     <meta name="theme-color" content="#8c1d27">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/ics-logo.svg') }}">
-    <title>@yield('title', 'Stockroom · Inventory')</title>
+    <title>@yield('title', 'ICS IMS · Inventory')</title>
 
     {{-- Iconography & Typography --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

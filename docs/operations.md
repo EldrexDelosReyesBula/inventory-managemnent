@@ -1,6 +1,6 @@
 # Operations & Administration
 
-Production runbook for Stockroom. Setup walkthroughs:
+Production runbook for ICS IMS. Setup walkthroughs:
 [OnePass & Firestore](firebase-onepass-setup.md) ·
 [Render](deployment-render.md) · [Vercel](deployment-vercel.md) ·
 [Security](security.md)
@@ -39,7 +39,7 @@ Source of truth: [`.env.example`](../.env.example) (annotated) and
 | `ONEPASS_SCOPES` | default `openid profile email` | |
 | `ONEPASS_NOTIFICATIONS_ENABLED` | optional (`false` default) | Master switch for in-app OnePass notifications |
 | `ONEPASS_ACCESS_TOKEN` | when notifications on | Server token with approved `notification.send` scope; category (`ONEPASS_NOTIFICATION_CATEGORY`, default `inventory`) must be declared in the console manifest |
-| `ONEPASS_NOTIFICATION_SOURCE_APP` | default `Stockroom` | |
+| `ONEPASS_NOTIFICATION_SOURCE_APP` | default `ICS IMS` | |
 | `ONEPASS_ANALYTICS_ENABLED` | optional (`false` default) | Gates the scheduled push; `--force` overrides once |
 | `ONEPASS_SERVICE_TOKEN` | when analytics on | `op_srv_…` service token with `admin.analytics.push` / `admin.cardshell.register`, or Admin System token. Falls back to `ONEPASS_ACCESS_TOKEN` |
 | `ONEPASS_APP_ID` | optional | Defaults to `ONEPASS_CLIENT_ID` |

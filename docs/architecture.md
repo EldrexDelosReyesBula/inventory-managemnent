@@ -1,6 +1,6 @@
 # System Architecture
 
-Stockroom is a **modular monolithic Laravel 12** application: one codebase
+ICS IMS is a **modular monolithic Laravel 12** application: one codebase
 serves the Blade workspace, the small JSON endpoints, the OnePass webhook
 receiver, and the scheduled analytics push. There is no separate API service
 and no browser-side database access.
@@ -16,7 +16,7 @@ flowchart TB
     Mail[SMTP / SES / Postmark / Resend]
     Staff -->|HTTPS, cookie session| App
     Shell -.->|CSP frame-ancestors only| App
-    subgraph App[Stockroom — Laravel 12]
+    subgraph App[ICS IMS — Laravel 12]
         Web[Blade workspace + JSON endpoints]
         Auth[OnePassAuthController<br/>OAuth+PKCE]
         Hook[OnePassWebhookController<br/>HMAC-verified]
@@ -164,7 +164,7 @@ there is no target-specific application code path except the bootstrap in
 3. **Fail-safe OnePass side-effects.** Notifications, analytics pushes, and
    operator checks never block or roll back an inventory transaction; failures
    are logged without tokens or PII.
-4. **Shared workspace, identity from OnePass.** Stockroom stores no passwords
+4. **Shared workspace, identity from OnePass.** ICS IMS stores no passwords
    and no user table; identity claims come from `/oauth/userinfo` per sign-in.
 5. **Official OnePass button, local assets.** The sign-in button uses the
    official component CSS/classes, a locally-hosted copy of the official logo,

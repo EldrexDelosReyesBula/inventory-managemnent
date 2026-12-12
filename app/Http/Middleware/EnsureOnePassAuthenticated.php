@@ -28,7 +28,7 @@ class EnsureOnePassAuthenticated
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('error', 'Your OnePass access to Stockroom was revoked. Sign in again if you re-connected the app.');
+            return redirect()->route('login')->with('error', 'Your OnePass access to ICS IMS was revoked. Sign in again if you re-connected the app.');
         }
 
         return $next($request);

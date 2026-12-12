@@ -1,6 +1,6 @@
-# Stockroom Overview
+# ICS IMS Overview
 
-**Stockroom** is the inventory workspace of the Integrated Computer Society (ICS)
+**ICS IMS** is the inventory workspace of the Integrated Computer Society (ICS)
 at Navotas Polytechnic College. It helps officers and members track products,
 receive and issue stock, watch low-stock alerts, and prepare restock orders —
 from a desktop, tablet, or phone.
@@ -8,7 +8,7 @@ from a desktop, tablet, or phone.
 ## Who this documentation is for
 
 These public guides are written for **organization members and the public**.
-They only cover how to use Stockroom. Internal development, deployment, and
+They only cover how to use ICS IMS. Internal development, deployment, and
 system-administration material is intentionally not published here.
 
 ## What you can do
@@ -36,7 +36,7 @@ system-administration material is intentionally not published here.
 ```mermaid
 flowchart LR
     Member["Member / officer"] --> SignIn["Sign in with OnePass"]
-    SignIn --> Workspace["Stockroom workspace"]
+    SignIn --> Workspace["ICS IMS workspace"]
     Workspace --> Dashboard["Dashboard & alerts"]
     Workspace --> Ledger["Stock movements"]
     Ledger --> Reports["Reports & analytics"]
@@ -44,8 +44,8 @@ flowchart LR
 
 ## Access and privacy
 
-- Stockroom uses **OnePass** single sign-on. You never make a separate
-  Stockroom password — your verified campus identity is used only to sign you
+- ICS IMS uses **OnePass** single sign-on. You never make a separate
+  ICS IMS password — your verified campus identity is used only to sign you
   in.
 - Inventory data belongs to the ICS workspace and is only visible to signed-in
   members.

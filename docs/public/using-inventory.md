@@ -47,7 +47,7 @@ A printed label shows the product name, its SKU barcode, and the SKU in text:
 ## Issuing stock (Stock Out)
 
 1. Open **Issue stock** and identify the product the same way.
-2. Enter the quantity dispatched. Stockroom **refuses a dispatch larger than
+2. Enter the quantity dispatched. ICS IMS **refuses a dispatch larger than
    the available quantity**, so balances cannot go negative.
 3. Add dispatch details (destination, reference, notes) when relevant — they
    are kept with the movement record for accountability.
@@ -67,7 +67,7 @@ Every movement is recorded in the same shape, for example:
 
 ## Low-stock levels
 
-Each product has a **reorder point**. Stockroom warns in three tiers:
+Each product has a **reorder point**. ICS IMS warns in three tiers:
 
 | Level | Meaning |
 | --- | --- |

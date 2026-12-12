@@ -21,7 +21,7 @@ class OnePassInboxTest extends TestCase
                         'body' => '+20 pcs received',
                         'category' => 'inventory',
                         'priority' => 'normal',
-                        'source_app' => 'Stockroom',
+                        'source_app' => 'ICS IMS',
                         'read_at' => null,
                         'created_at' => '2026-12-12T09:00:00+08:00',
                         'action_url' => 'https://inventory.example.test/inventory',

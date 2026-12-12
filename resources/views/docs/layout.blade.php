@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#8c1d27">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/ics-logo.svg') }}">
-    <title>@yield('title', 'Documentation') · Stockroom</title>
+    <title>@yield('title', 'Documentation') · ICS IMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -30,14 +30,14 @@
            aria-label="{{ request()->routeIs('docs.show') ? 'Back to all guides' : 'Go back' }}">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="docs-back-label">Back</span>
         </a>
-        <a class="docs-brand" href="{{ route('docs.index') }}" aria-label="Stockroom documentation home">
+        <a class="docs-brand" href="{{ route('docs.index') }}" aria-label="ICS IMS documentation home">
             <span class="docs-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="32" height="32"></span>
-            <span class="docs-brand-copy"><strong>Stockroom</strong><small>DOCUMENTATION</small></span>
+            <span class="docs-brand-copy"><strong>ICS IMS</strong><small>DOCUMENTATION</small></span>
         </a>
     </div>
     <nav class="docs-nav" aria-label="Documentation">
         @if (session('onepass_user'))
-            <a class="docs-nav-link docs-nav-cta" href="{{ route('dashboard') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Open Stockroom</a>
+            <a class="docs-nav-link docs-nav-cta" href="{{ route('dashboard') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Open ICS IMS</a>
         @else
             {{-- Straight to the OnePass OAuth redirect (same target as the button
                  on the login page), not back to the login page to click again. --}}
@@ -51,7 +51,7 @@
 </main>
 
 <footer class="docs-footer">
-    <p><strong>Stockroom</strong> · Inventory workspace of the Integrated Computer Society</p>
+    <p><strong>ICS IMS</strong> · Inventory workspace of the Integrated Computer Society</p>
     <p>Navotas Polytechnic College · Sign-in via ICS OnePass</p>
 </footer>
 

@@ -1,6 +1,6 @@
 # OnePass Deep Integration
 
-Stockroom integrates with OnePass in four ways. All secrets stay server-side in `.env`.
+ICS IMS integrates with OnePass in four ways. All secrets stay server-side in `.env`.
 
 ## 1. Sign-in (OAuth 2.0 + PKCE) — existing
 
@@ -23,7 +23,7 @@ movements. Payload follows the current Notification API contract:
 - `action_url` is only sent when the app URL is HTTPS
 
 Env: `ONEPASS_NOTIFICATIONS_ENABLED=true`, `ONEPASS_ACCESS_TOKEN` (token with
-the `notification.send` scope), `ONEPASS_NOTIFICATION_SOURCE_APP=Stockroom`.
+the `notification.send` scope), `ONEPASS_NOTIFICATION_SOURCE_APP=ICS IMS`.
 
 ## 3. Analytics, health & CardShell — Admin Dashboard stack
 
@@ -95,7 +95,7 @@ per the AdminShell docs.
 | `ONEPASS_NOTIFICATIONS_ENABLED` | Enable outbound inventory alerts |
 | `ONEPASS_ACCESS_TOKEN` | Notification-scope bearer token (server-side only) |
 | `ONEPASS_NOTIFICATION_CATEGORY` | Declared notification category (default `inventory`) |
-| `ONEPASS_NOTIFICATION_SOURCE_APP` | `source_app` label (default `Stockroom`) |
+| `ONEPASS_NOTIFICATION_SOURCE_APP` | `source_app` label (default `ICS IMS`) |
 | `ONEPASS_ANALYTICS_ENABLED` | Enable scheduled analytics push |
 | `ONEPASS_SERVICE_TOKEN` | `op_srv_…` token for analytics/health/CardShell |
 | `ONEPASS_APP_ID` | Analytics `app_id` (defaults to client id) |

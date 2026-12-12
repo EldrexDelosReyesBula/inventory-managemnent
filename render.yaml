@@ -14,7 +14,7 @@ services:
       - key: APP_KEY
         generateValue: true
       - key: APP_NAME
-        value: Stockroom
+        value: ICS IMS
       - key: APP_URL
         value: https://inventory-managemnent.onrender.com
       - key: APP_TIMEZONE
@@ -59,11 +59,11 @@ services:
       # is a separate in-OnePass push feature). Sending needs a provider
       # account whose sending domain is verified (SPF/DKIM): set RESEND_API_KEY
       # and a verified MAIL_FROM_ADDRESS on this domain in the Render dashboard,
-      # e.g. stockroom@<verified-domain>. Until then the composer refuses to send.
+      # e.g. icsims@<verified-domain>. Until then the composer refuses to send.
       - key: MAIL_MAILER
         value: resend
       - key: MAIL_FROM_NAME
-        value: Stockroom
+        value: ICS IMS
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM_ADDRESS

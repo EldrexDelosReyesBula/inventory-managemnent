@@ -5,7 +5,7 @@
 @section('content')
     <section class="docs-hero">
         <p class="docs-kicker"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Public guides · For members &amp; the public</p>
-        <h1>Stockroom documentation</h1>
+        <h1>ICS IMS documentation</h1>
         <p class="docs-hero-sub">
             Everything a member needs to use the ICS inventory workspace — signing in with
             OnePass, day-to-day stock work, and reading the analytics. Internal development
