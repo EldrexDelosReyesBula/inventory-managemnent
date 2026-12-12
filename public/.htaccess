@@ -1,3 +1,12 @@
+# Static JS/CSS must revalidate: module imports use unversioned URLs
+# (e.g. /js/modules/analytics-periods.js), and heuristic caching on
+# Last-Modified alone can pin browsers to stale modules after a deploy.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "private, max-age=0, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

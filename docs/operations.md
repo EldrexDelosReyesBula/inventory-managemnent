@@ -58,10 +58,16 @@ Source of truth: [`.env.example`](../.env.example) (annotated) and
 
 | Variable | Notes |
 |---|---|
-| `MAIL_MAILER` | `smtp`/`ses`/`postmark`/`resend` in production. `log`/`array` make the supplier composer refuse to send (by design) |
+| `MAIL_MAILER` | `smtp`/`ses`/`postmark`/`resend` in production. `log`/`array`, a missing provider API key, or a placeholder From address make the supplier composer refuse to send (by design, with the specific reason shown) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Sender identity shown to suppliers |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Sender identity shown to suppliers. The address must be verified with the provider (sending domain verified via SPF/DKIM); `hello@example.com`-style placeholders are refused. Supplier **replies** go to the signed-in member's OnePass email (Reply-To), so From stays the verified app sender |
 | `POSTMARK_API_KEY` / `RESEND_API_KEY` / `AWS_*` | Only for the matching mailer |
+
+> Supplier email is ordinary SMTP/API mail and is unrelated to OnePass
+> `notification.send`, which only pushes notifications inside OnePass to
+> signed-in ICS members (no email is involved). On Render the blueprint sets
+> `MAIL_MAILER=resend`; an operator still has to add `RESEND_API_KEY` and a
+> verified `MAIL_FROM_ADDRESS` in the Render dashboard before campaigns send.
 
 SQL `DB_*` variables are **not** needed in production (Firestore is the
 store); they exist only for legacy migrations/tests.

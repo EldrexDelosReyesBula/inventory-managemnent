@@ -52,7 +52,10 @@
     <script src="{{ asset('js/onepass-adminshell.js') }}" defer></script>
     <script src="{{ asset('js/vendor/JsBarcode.all.min.js') }}"></script>
     @vite('resources/js/hardware-scanner.js')
-    <script type="module" src="{{ asset('js/script.js') }}"></script>
+    {{-- Cache-busted like the stylesheet above: without ?v= browsers can keep
+         serving a stale script.js (heuristic caching on Last-Modified), which
+         silently disables newer modules such as the analytics period tabs. --}}
+    <script type="module" src="{{ asset('js/script.js') }}?v={{ filemtime(public_path('js/script.js')) }}"></script>
     @stack('scripts')
 
 </body>

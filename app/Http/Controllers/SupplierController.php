@@ -95,17 +95,29 @@ class SupplierController extends Controller
         if ($suppliers->isEmpty()) {
             return back()->withInput()->withErrors(['supplier_ids' => 'There are no suppliers with an email address to contact.']);
         }
-        if (in_array(config('mail.default'), ['log', 'array'], true)) {
-            return back()->withInput()->withErrors(['email' => 'Configure a delivery mailer (SMTP, SES, Postmark, or Resend) before sending supplier emails.']);
+        if ($mailError = $this->mailConfigurationError()) {
+            return back()->withInput()->withErrors(['email' => $mailError]);
         }
+
+        // Replies go to the signed-in ICS member (their OnePass-verified
+        // account email), while the From address stays the provider-verified
+        // app sender — providers reject mail forged From a personal domain
+        // they cannot verify (SPF/DKIM), so From cannot be the member's mail.
+        $member = $request->session()->get('onepass_user', []);
+        $memberEmail = is_array($member) ? trim((string) ($member['email'] ?? '')) : '';
+        $memberName = is_array($member) && ($member['name'] ?? '') !== '' ? $member['name'] : null;
+        $replyToMember = $memberEmail !== '' && filter_var($memberEmail, FILTER_VALIDATE_EMAIL);
 
         $sent = 0;
         $failed = 0;
         foreach ($suppliers as $supplier) {
             try {
-                Mail::raw($validated['body'], function ($message) use ($supplier, $validated): void {
+                Mail::raw($validated['body'], function ($message) use ($supplier, $validated, $replyToMember, $memberEmail, $memberName): void {
                     $message->to($supplier['email'], $supplier['name'] ?? null)
                         ->subject($validated['subject']);
+                    if ($replyToMember) {
+                        $message->replyTo($memberEmail, $memberName);
+                    }
                 });
                 $sent++;
             } catch (Throwable $exception) {
@@ -121,5 +133,47 @@ class SupplierController extends Controller
         }
 
         return redirect()->route('suppliers.index')->with('success', $message);
+    }
+
+    /**
+     * Why supplier email cannot be delivered yet, or null when it can.
+     *
+     * Supplier campaigns use a real Laravel mail transport (SMTP / Resend /
+     * Postmark / SES) — not OnePass `notification.send`, which only pushes
+     * in-OnePass notifications to signed-in members. A transport counts as
+     * configured only when its credentials are present AND the global From
+     * address is a real, provider-verified sender (not the hello@example.com
+     * placeholder every provider would reject).
+     */
+    private function mailConfigurationError(): ?string
+    {
+        $mailer = (string) config('mail.default', '');
+
+        if (in_array($mailer, ['', 'log', 'array'], true)) {
+            return 'Configure a delivery mailer (SMTP, SES, Postmark, or Resend) before sending supplier emails.';
+        }
+        if ($mailer === 'resend' && empty(config('services.resend.key'))) {
+            return 'Set RESEND_API_KEY in the server environment before sending supplier emails.';
+        }
+        if ($mailer === 'postmark' && empty(config('services.postmark.key'))) {
+            return 'Set POSTMARK_API_KEY in the server environment before sending supplier emails.';
+        }
+        if (in_array($mailer, ['ses', 'ses-v2'], true)
+            && (empty(config('services.ses.key')) || empty(config('services.ses.secret')))) {
+            return 'Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the server environment before sending supplier emails.';
+        }
+        if ($mailer === 'smtp' && empty(config('mail.mailers.smtp.host'))) {
+            return 'Set MAIL_HOST (and MAIL_USERNAME / MAIL_PASSWORD) in the server environment before sending supplier emails.';
+        }
+
+        $fromAddress = trim((string) config('mail.from.address', ''));
+        $fromDomain = strtolower((string) substr(strrchr($fromAddress, '@') ?: '', 1));
+        if ($fromAddress === ''
+            || ! filter_var($fromAddress, FILTER_VALIDATE_EMAIL)
+            || in_array($fromDomain, ['example.com', 'example.net', 'example.org', 'example.test', 'localhost'], true)) {
+            return 'Set MAIL_FROM_ADDRESS to a sender address verified with your mail provider (verify your sending domain via SPF/DKIM first); the current value "'.($fromAddress ?: 'not set').'" is a placeholder that real providers reject.';
+        }
+
+        return null;
     }
 }

@@ -43,14 +43,25 @@ window.toggleProfilePanel     = toggleProfilePanel;
 window.closeProfilePanel      = closeProfilePanel;
 
 // ---- Bootstrap all modules ----
+// Each initializer runs in isolation: one module failing (e.g. on an
+// unexpected page state) must not prevent the remaining modules — such as
+// the analytics period tabs — from being wired up.
 const initAll = () => {
-    initGlobalListeners();
-    initProductManager();
-    initSupplierManager();
-    initTopbar();
-    initGlobalSearch();
-    initNotificationsPage();
-    initAnalyticsPeriods();
+    [
+        initGlobalListeners,
+        initProductManager,
+        initSupplierManager,
+        initTopbar,
+        initGlobalSearch,
+        initNotificationsPage,
+        initAnalyticsPeriods,
+    ].forEach((init) => {
+        try {
+            init();
+        } catch (error) {
+            console.error(`[stockroom] ${init.name || 'module'} failed to initialize`, error);
+        }
+    });
 };
 
 if (document.readyState === 'loading') {

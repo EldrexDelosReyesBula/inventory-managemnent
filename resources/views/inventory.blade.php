@@ -1373,7 +1373,35 @@
             </div>
             <form method="POST" action="{{ route('suppliers.email') }}">
                 @csrf
+                @php
+                    // Mirrors SupplierController::mailConfigurationError() so the
+                    // composer can say up front whether delivery is configured.
+                    $mailMember = session('onepass_user');
+                    $mailReplyTo = is_array($mailMember) ? ($mailMember['email'] ?? null) : null;
+                    $mailFromAddress = (string) config('mail.from.address', '');
+                    $mailFromDomain = strtolower((string) substr(strrchr($mailFromAddress, '@') ?: '', 1));
+                    $mailMailer = (string) config('mail.default', '');
+                    $mailKeyMissing = ($mailMailer === 'resend' && empty(config('services.resend.key')))
+                        || ($mailMailer === 'postmark' && empty(config('services.postmark.key')))
+                        || (in_array($mailMailer, ['ses', 'ses-v2'], true) && (empty(config('services.ses.key')) || empty(config('services.ses.secret'))));
+                    $mailDeliveryConfigured = ! in_array($mailMailer, ['', 'log', 'array'], true)
+                        && ! $mailKeyMissing
+                        && ! in_array($mailFromDomain, ['', 'example.com', 'example.net', 'example.org', 'example.test', 'localhost'], true);
+                @endphp
                 <div class="modal-body">
+                    @if ($mailDeliveryConfigured)
+                        <p class="form-help">
+                            Sent from {{ $mailFromAddress }} via {{ $mailMailer }}.
+                            @if ($mailReplyTo)
+                                Replies go to your ICS member email ({{ $mailReplyTo }}).
+                            @endif
+                        </p>
+                    @else
+                        <p class="form-help" role="note">
+                            Email delivery is not configured on this deployment yet (mailer: {{ $mailMailer !== '' ? $mailMailer : 'not set' }}), so sending is refused instead of pretending to deliver.
+                            An administrator must set the mail transport in the server environment — e.g. <code>MAIL_MAILER=resend</code> with <code>RESEND_API_KEY</code> and a provider-verified <code>MAIL_FROM_ADDRESS</code> (domain verified via SPF/DKIM).
+                        </p>
+                    @endif
                     <div class="form-group">
                         <label for="emailRecipientMode">Recipients</label>
                         <select name="send_to_all" id="emailRecipientMode">
@@ -1404,7 +1432,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeEmailSuppliersModal()">Cancel</button>
-                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send email</button>
+                    <button class="btn btn-primary" type="submit" @disabled(! $mailDeliveryConfigured) @if (! $mailDeliveryConfigured) title="Email delivery is not configured on this deployment yet" @endif><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send email</button>
                 </div>
             </form>
         </div>

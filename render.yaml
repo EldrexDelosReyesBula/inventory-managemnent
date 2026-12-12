@@ -55,3 +55,16 @@ services:
         sync: false
       - key: ONEPASS_SCOPES
         value: openid profile email
+      # Supplier email delivery (real mail via Resend; OnePass notification.send
+      # is a separate in-OnePass push feature). Sending needs a provider
+      # account whose sending domain is verified (SPF/DKIM): set RESEND_API_KEY
+      # and a verified MAIL_FROM_ADDRESS on this domain in the Render dashboard,
+      # e.g. stockroom@<verified-domain>. Until then the composer refuses to send.
+      - key: MAIL_MAILER
+        value: resend
+      - key: MAIL_FROM_NAME
+        value: Stockroom
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false

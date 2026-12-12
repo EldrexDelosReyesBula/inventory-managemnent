@@ -43,7 +43,10 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('Widget')
             ->assertSee('OnePass inbox')
             ->assertSee('Search by name or SKU')
-            ->assertSee('movements today');
+            ->assertSee('movements today')
+            // phpunit pins MAIL_MAILER=array, so the supplier email composer
+            // must show its not-configured notice instead of a live Send.
+            ->assertSee('Email delivery is not configured on this deployment yet');
     }
 
     public function test_settings_renders_automation_toggles(): void
@@ -67,6 +70,9 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('Weekly')
             ->assertSee('Yearly')
             ->assertSee('data-analytics-period="monthly"', false)
-            ->assertSee('"daily"', false);
+            ->assertSee('"daily"', false)
+            // Entry script must be cache-busted, otherwise browsers can keep
+            // serving a stale script.js without the analytics period switcher.
+            ->assertSee('js/script.js?v=', false);
     }
 }
