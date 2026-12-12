@@ -15,11 +15,19 @@
 </head>
 <body class="docs-body">
 
+@php
+    // Fallback for the Back button when there is no in-app page to go back to.
+    // On a guide page that is the guide list (never the login page); on the
+    // docs index it is the app entry point the visitor arrived from.
+    $docsBackFallback = request()->routeIs('docs.show')
+        ? route('docs.index')
+        : (session('onepass_user') ? route('dashboard') : route('login'));
+@endphp
 <header class="docs-header">
     <div class="docs-header-left">
         <a class="docs-nav-link docs-back-btn" id="docsBackBtn"
-           href="{{ session('onepass_user') ? route('dashboard') : route('login') }}"
-           aria-label="Go back">
+           href="{{ $docsBackFallback }}"
+           aria-label="{{ request()->routeIs('docs.show') ? 'Back to all guides' : 'Go back' }}">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="docs-back-label">Back</span>
         </a>
         <a class="docs-brand" href="{{ route('docs.index') }}" aria-label="Stockroom documentation home">
@@ -31,7 +39,9 @@
         @if (session('onepass_user'))
             <a class="docs-nav-link docs-nav-cta" href="{{ route('dashboard') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Open Stockroom</a>
         @else
-            <a class="docs-nav-link docs-nav-cta" href="{{ route('login') }}"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign in with OnePass</a>
+            {{-- Straight to the OnePass OAuth redirect (same target as the button
+                 on the login page), not back to the login page to click again. --}}
+            <a class="docs-nav-link docs-nav-cta" href="{{ route('onepass.redirect') }}"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign in with OnePass</a>
         @endif
     </nav>
 </header>
@@ -46,10 +56,18 @@
 </footer>
 
 <script>
-    // Back button: use browser history when there is somewhere to go back to;
-    // otherwise fall through to the anchor's login/dashboard href.
+    // Back button: use browser history only when the visitor arrived from
+    // within this app (same-origin referrer). Direct visits and arrivals from
+    // external links fall through to the anchor's fallback href instead of
+    // ejecting the visitor off-site or to an unrelated previous tab page.
+    // history.length alone is not proof a previous entry exists.
     document.getElementById('docsBackBtn')?.addEventListener('click', function (event) {
-        if (window.history.length > 1) {
+        var sameOriginReferrer = false;
+        try {
+            sameOriginReferrer = !!document.referrer
+                && new URL(document.referrer).origin === window.location.origin;
+        } catch (e) { /* fall through to the fallback href */ }
+        if (sameOriginReferrer && window.history.length > 1) {
             event.preventDefault();
             window.history.back();
         }

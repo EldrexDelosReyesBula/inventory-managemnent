@@ -24,6 +24,37 @@ class PublicDocsTest extends TestCase
             ->assertDontSee('>All guides</a>', false);
     }
 
+    public function test_sign_in_button_starts_onepass_instead_of_returning_to_login(): void
+    {
+        // The docs CTA must go straight to the OnePass OAuth redirect (the
+        // same target as the button on the login page), not to /login.
+        $this->get(route('docs.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('onepass.redirect').'"', false);
+    }
+
+    public function test_back_button_on_a_guide_falls_back_to_the_guide_list_not_login(): void
+    {
+        // Direct arrival on a guide (no in-app history): Back falls back to
+        // the guide list, so no header button on a guide page goes to /login.
+        $this->get(route('docs.show', 'getting-started'))
+            ->assertOk()
+            ->assertSee('id="docsBackBtn"', false)
+            ->assertSee('aria-label="Back to all guides"', false)
+            ->assertSee('href="'.route('onepass.redirect').'"', false)
+            ->assertDontSee('href="'.route('login').'"', false);
+    }
+
+    public function test_back_button_on_docs_index_falls_back_to_login_for_guests(): void
+    {
+        // On the index the visitor normally arrived from the login page's
+        // "View documentation" button, so login is the correct fallback
+        // there — and now differs from the sign-in CTA above.
+        $this->get(route('docs.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('login').'"', false);
+    }
+
     public function test_internal_docs_are_not_listed_or_reachable(): void
     {
         $this->get(route('docs.index'))
