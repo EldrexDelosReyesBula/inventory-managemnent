@@ -35,12 +35,18 @@ class SettingController extends Controller
             'currency' => ['required', Rule::in(['USD ($)', 'EUR (€)', 'GBP (£)', 'PHP (₱)'])],
             'low_stock_threshold' => ['required', 'integer', 'min:1', 'max:1000'],
             'default_location' => ['required', 'string', 'max:100'],
+            'daily_digest_enabled' => ['nullable', 'boolean'],
+            'auto_reorder_enabled' => ['nullable', 'boolean'],
+            'stale_stock_alerts_enabled' => ['nullable', 'boolean'],
         ]);
 
         $settings->save($firestore, [
             'currency' => $validated['currency'],
             'low_stock_threshold' => (int) $validated['low_stock_threshold'],
             'default_location' => trim($validated['default_location']),
+            'daily_digest_enabled' => $request->boolean('daily_digest_enabled'),
+            'auto_reorder_enabled' => $request->boolean('auto_reorder_enabled'),
+            'stale_stock_alerts_enabled' => $request->boolean('stale_stock_alerts_enabled'),
         ]);
 
         $updates = [];

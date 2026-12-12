@@ -94,6 +94,7 @@ async function loadNotifications() {
                 badge.hidden = true;
             }
         }
+        syncNavBadge(data.unread || 0);
 
         // Render items
         list.innerHTML = '';
@@ -287,6 +288,14 @@ export function initTopbar() {
     });
 }
 
+/** Syncs the sidebar Notifications nav badge with the topbar bell count. @param {number} unread */
+function syncNavBadge(unread) {
+    const navBadge = document.getElementById('navNotifBadge');
+    if (!navBadge) return;
+    navBadge.textContent = unread > 9 ? '9+' : String(unread);
+    navBadge.hidden = unread <= 0;
+}
+
 /**
  * Silently fetches the notification count and updates the badge only.
  * Does not modify the panel list.
@@ -309,6 +318,7 @@ async function fetchBadgeCount() {
         } else {
             badge.hidden = true;
         }
+        syncNavBadge(data.unread || 0);
     } catch {
         // Silently fail — badge stays as-is
     }

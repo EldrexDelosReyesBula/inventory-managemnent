@@ -159,7 +159,7 @@ class StockController extends Controller
                 'type' => 'stock_'.$type,
                 'title' => ($type === 'in' ? 'Stock In: ' : 'Stock Out: ').$item['name'],
                 'body' => ($type === 'in' ? '+' : '−').$quantity.' pcs · '.$movementNotes,
-                'icon' => $type === 'in' ? 'fa-arrow-down-to-line' : 'fa-arrow-up-from-line',
+                'icon' => $type === 'in' ? 'fa-arrow-down' : 'fa-arrow-up',
                 'colour' => $type === 'in' ? 'success' : 'info',
                 'page' => 'stock',
             ];

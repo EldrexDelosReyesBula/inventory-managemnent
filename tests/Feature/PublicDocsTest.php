@@ -16,13 +16,15 @@ class PublicDocsTest extends TestCase
             ->assertSee('Getting Started')
             ->assertSee('Using Inventory')
             ->assertSee('Reports &amp; Analytics', false)
+            ->assertSee('System Architecture &amp; Design', false)
+            ->assertSee('Database Design')
+            ->assertSee('Features &amp; Decisions', false)
             ->assertSee('FAQ');
     }
 
     public function test_internal_docs_are_not_listed_or_reachable(): void
     {
         $this->get(route('docs.index'))
-            ->assertDontSee('Architecture')
             ->assertDontSee('deployment', false)
             ->assertDontSee('Firebase');
 
@@ -50,6 +52,31 @@ class PublicDocsTest extends TestCase
         $this->get('/docs/does-not-exist')->assertNotFound();
         $this->get('/docs/..%2Farchitecture')->assertNotFound();
         $this->get('/docs/%2e%2e%2fuser-guide')->assertNotFound();
+    }
+
+    public function test_system_design_docs_render_with_diagrams(): void
+    {
+        $this->get(route('docs.show', 'system-architecture'))
+            ->assertOk()
+            ->assertSee('System Architecture')
+            ->assertSee('class="mermaid"', false)
+            ->assertSee('Firestore');
+
+        $this->get(route('docs.show', 'database-design'))
+            ->assertOk()
+            ->assertSee('stock_movements')
+            ->assertSee('purchase_orders')
+            ->assertSee('class="mermaid"', false);
+
+        $this->get(route('docs.show', 'features-and-decisions'))
+            ->assertOk()
+            ->assertSee('Capabilities by area');
+    }
+
+    public function test_uptime_ping_endpoints_are_public_and_lightweight(): void
+    {
+        $this->get('/ping')->assertOk()->assertJson(['status' => 'ok', 'service' => 'stockroom']);
+        $this->get('/healthz')->assertOk()->assertJson(['status' => 'ok']);
     }
 
     public function test_only_allowlisted_public_files_are_configured(): void

@@ -263,8 +263,10 @@
     {{-- 3. Products List --}}
     <section class="page {{ ($activePage ?? '') === 'products' ? 'active' : '' }}" id="products">
         <div class="page-header">
-            <h1>Products List</h1>
-            <p>Manage product catalog, unit pricing, categories, and SKU codes.</p>
+            <div class="page-header-text">
+                <h1>Products List</h1>
+                <p>Manage product catalog, unit pricing, categories, and SKU codes.</p>
+            </div>
         </div>
         <div class="card">
             {{-- Search & Filter Toolbar --}}
@@ -280,7 +282,7 @@
                     @endforeach
                 </select>
                 <button type="button" class="btn btn-outline export-products-btn" id="exportProductsBtn">
-                    <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Export visible rows
+                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Export spreadsheet
                 </button>
             </div>
 
@@ -503,8 +505,10 @@
     {{-- 6. Stock Out Form --}}
     <section class="page {{ ($activePage ?? '') === 'stock-out' ? 'active' : '' }}" id="stock-out">
         <div class="page-header">
-            <h1>Stock Out</h1>
-            <p>Record dispatched items, customer orders, and outbound warehouse movements.</p>
+            <div class="page-header-text">
+                <h1>Stock Out</h1>
+                <p>Record dispatched items, customer orders, and outbound warehouse movements.</p>
+            </div>
         </div>
         <div class="card stock-operation-card">
             {{-- Quick Barcode / SKU Scanner input --}}
@@ -673,7 +677,7 @@
                     </thead>
                     <tbody>
                         @forelse ($purchaseOrders as $order)
-                            <tr>
+                            <tr data-order-id="{{ $order['id'] ?? '' }}">
                                 <td>{{ !empty($order['created_at']) ? \Carbon\Carbon::parse($order['created_at'])->format('M j, Y H:i') : '—' }}</td>
                                 <td><strong>{{ $order['product_name'] ?? 'Inventory item' }}</strong></td>
                                 <td><code>{{ $order['sku'] ?? '—' }}</code></td>
@@ -791,7 +795,7 @@
                     </thead>
                     <tbody>
                         @forelse ($suppliers as $sup)
-                            <tr>
+                            <tr data-supplier-name="{{ $sup->name }}">
                                 <td><strong>{{ $sup->name }}</strong></td>
                                 <td><a href="mailto:{{ $sup->email }}" style="color: var(--brand-600); text-decoration: none;">{{ $sup->email }}</a></td>
                                 <td>{{ $sup->phone }}</td>
@@ -848,25 +852,27 @@
     {{-- 11. Reports & Analytics --}}
     <section class="page {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}" id="reports">
         <div class="page-header">
-            <h1>Reports & Analytics</h1>
-            <p>Monthly inventory turnover, movement analysis, and category share.</p>
+            <div class="page-header-text">
+                <h1>Reports & Analytics</h1>
+                <p>Daily, weekly, monthly, and yearly inventory turnover, movement analysis, and category share.</p>
+            </div>
         </div>
 
         <div class="stats-grid reports-kpis">
             <div class="stat-card">
                 <div class="stat-card-icon green"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></div>
                 <div>
-                    <div class="stat-label">Stock In · {{ $currentYear }}</div>
-                    <div class="stat-value text-success">{{ number_format($yearStockIn) }}</div>
-                    <div class="stat-sub">Units received this year</div>
+                    <div class="stat-label" id="reportStockInLabel">Stock In · {{ $currentYear }}</div>
+                    <div class="stat-value text-success" id="reportStockInValue">{{ number_format($yearStockIn) }}</div>
+                    <div class="stat-sub" id="reportStockInSub">Units received this year</div>
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon amber"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div>
                 <div>
-                    <div class="stat-label">Stock Out · {{ $currentYear }}</div>
-                    <div class="stat-value">{{ number_format($yearStockOut) }}</div>
-                    <div class="stat-sub">Units dispatched this year</div>
+                    <div class="stat-label" id="reportStockOutLabel">Stock Out · {{ $currentYear }}</div>
+                    <div class="stat-value" id="reportStockOutValue">{{ number_format($yearStockOut) }}</div>
+                    <div class="stat-sub" id="reportStockOutSub">Units dispatched this year</div>
                 </div>
             </div>
             <div class="stat-card">
@@ -887,11 +893,18 @@
             </div>
         </div>
 
+        <div class="notif-tabs analytics-period-tabs" role="tablist" aria-label="Analytics period">
+            <button type="button" class="notif-tab" data-analytics-period="daily" role="tab" aria-selected="false">Daily</button>
+            <button type="button" class="notif-tab" data-analytics-period="weekly" role="tab" aria-selected="false">Weekly</button>
+            <button type="button" class="notif-tab is-active" data-analytics-period="monthly" role="tab" aria-selected="true">Monthly</button>
+            <button type="button" class="notif-tab" data-analytics-period="yearly" role="tab" aria-selected="false">Yearly</button>
+        </div>
+
         <div class="card">
             <div class="chart-header">
                 <div>
-                    <h3 style="font-size: 15px; color: #0f172a; margin: 0;">Stock Movement ({{ $currentYear }})</h3>
-                    <p style="font-size: 12.5px; color: var(--n-500); margin: 3px 0 0;">Firestore stock-in and stock-out activity by month.</p>
+                    <h3 style="font-size: 15px; color: #0f172a; margin: 0;" id="analyticsChartTitle">Stock Movement ({{ $currentYear }})</h3>
+                    <p style="font-size: 12.5px; color: var(--n-500); margin: 3px 0 0;" id="analyticsChartSub">Firestore stock-in and stock-out activity by month.</p>
                 </div>
                 <div class="chart-legend">
                     <div class="legend-item">
@@ -906,7 +919,7 @@
             </div>
 
             <div class="bar-chart-wrapper">
-                <div class="bar-chart">
+                <div class="bar-chart" id="analyticsChart">
                     @foreach ($monthlyMovements as $m)
                         @php
                             $inHeight = $maxMovementQty > 0 && $m['in'] > 0 ? max(8, round(($m['in'] / $maxMovementQty) * 100)) : 0;
@@ -923,6 +936,8 @@
                 </div>
             </div>
         </div>
+
+        <script type="application/json" id="analyticsData">@json($analyticsPeriods)</script>
 
         <div class="card">
             <h3 style="font-size: 15px; margin-bottom: 16px; color: #0f172a;">Stock Distribution by Category</h3>
@@ -948,6 +963,55 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+    </section>
+
+    {{-- 11b. Notifications (OnePass inbox + Stockroom alerts) --}}
+    <section class="page {{ ($activePage ?? '') === 'notifications' ? 'active' : '' }}" id="notifications">
+        <div class="page-header page-header-with-action">
+            <div class="page-header-text">
+                <h1>Notifications</h1>
+                <p>Your OnePass inbox and Stockroom stock alerts in one place.</p>
+            </div>
+            <div class="page-header-actions">
+                <button type="button" class="btn btn-outline" id="notifMarkAllBtn">
+                    <i class="fa-solid fa-check-double" aria-hidden="true"></i> Mark all read
+                </button>
+            </div>
+        </div>
+
+        <div class="notif-tabs" role="tablist" aria-label="Notification sources">
+            <button type="button" class="notif-tab is-active" data-notif-tab="onepass" role="tab" aria-selected="true">
+                <i class="fa-solid fa-inbox" aria-hidden="true"></i> OnePass inbox
+                <span class="notif-tab-count" id="onepassNotifCount" hidden>0</span>
+            </button>
+            <button type="button" class="notif-tab" data-notif-tab="alerts" role="tab" aria-selected="false">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i> Stockroom alerts
+                <span class="notif-tab-count" id="localNotifCount" hidden>0</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <div id="onepassNotifPane">
+                <div class="notif-page-list" id="onepassNotifList">
+                    <div class="notif-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Loading your OnePass inbox…</span></div>
+                </div>
+                <p class="form-help" id="onepassNotifNote">Delivered to your verified OnePass account. Stock alerts are also sent to OnePass when enabled by an administrator.</p>
+            </div>
+
+            <div id="localNotifPane" hidden>
+                <div class="notif-filter-chips" id="localNotifFilters" role="group" aria-label="Filter alerts">
+                    <button type="button" class="notif-chip is-active" data-notif-filter="all">All</button>
+                    <button type="button" class="notif-chip" data-notif-filter="unread">Unread</button>
+                    <button type="button" class="notif-chip" data-notif-filter="critical">Critical</button>
+                    <button type="button" class="notif-chip" data-notif-filter="low">Low stock</button>
+                    <button type="button" class="notif-chip" data-notif-filter="movement">Movements</button>
+                    <button type="button" class="notif-chip" data-notif-filter="system">Automations</button>
+                </div>
+                <div class="notif-page-list" id="localNotifList">
+                    <div class="notif-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Loading alerts…</span></div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -997,6 +1061,34 @@
                         <label for="defaultLocation">Default Stock Location</label>
                         <input type="text" name="default_location" id="defaultLocation" value="{{ $defaultLocation }}" maxlength="100" required>
                         <small class="form-help">Used when new products are saved without a specific aisle, shelf, or bin.</small>
+                    </div>
+                </div>
+                <h3 class="settings-section-title settings-section-title-workspace">Automations &amp; scheduling</h3>
+                <p class="settings-section-copy">Scheduled jobs that keep alerts and restocking on time. Changes apply to the whole workspace.</p>
+                <div class="automation-list">
+                    <div class="automation-row">
+                        <span class="automation-copy">
+                            <strong><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Daily low-stock digest</strong>
+                            <small>At 08:00 — a notification summarizing critical, low-stock, and approaching items plus today's movements.</small>
+                        </span>
+                        <input type="hidden" name="daily_digest_enabled" value="0">
+                        <input type="checkbox" name="daily_digest_enabled" value="1" id="dailyDigestEnabled" {{ ($dailyDigestEnabled ?? true) ? 'checked' : '' }} aria-label="Daily low-stock digest">
+                    </div>
+                    <div class="automation-row">
+                        <span class="automation-copy">
+                            <strong><i class="fa-solid fa-robot" aria-hidden="true"></i> Auto-create purchase orders</strong>
+                            <small>At 08:05 — for critical-stock products with a supplier and no open order, a restock purchase order is created automatically.</small>
+                        </span>
+                        <input type="hidden" name="auto_reorder_enabled" value="0">
+                        <input type="checkbox" name="auto_reorder_enabled" value="1" id="autoReorderEnabled" {{ ($autoReorderEnabled ?? false) ? 'checked' : '' }} aria-label="Auto-create purchase orders">
+                    </div>
+                    <div class="automation-row">
+                        <span class="automation-copy">
+                            <strong><i class="fa-solid fa-box-open" aria-hidden="true"></i> Stale-stock alerts</strong>
+                            <small>Mondays at 08:10 — flags products that have not moved in 30 days.</small>
+                        </span>
+                        <input type="hidden" name="stale_stock_alerts_enabled" value="0">
+                        <input type="checkbox" name="stale_stock_alerts_enabled" value="1" id="staleStockAlertsEnabled" {{ ($staleStockAlertsEnabled ?? true) ? 'checked' : '' }} aria-label="Stale-stock alerts">
                     </div>
                 </div>
                 <button class="btn btn-primary" type="submit">

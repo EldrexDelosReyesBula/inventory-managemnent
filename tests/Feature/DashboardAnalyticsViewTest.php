@@ -41,7 +41,18 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('Stock activity')
             ->assertSee('Recent activity')
             ->assertSee('Widget')
+            ->assertSee('OnePass inbox')
             ->assertSee('movements today');
+    }
+
+    public function test_settings_renders_automation_toggles(): void
+    {
+        $this->withSession(['onepass_user' => ['sub' => 'member-1', 'name' => 'Admin']])
+            ->get(route('settings.index'))
+            ->assertOk()
+            ->assertSee('Daily low-stock digest')
+            ->assertSee('Auto-create purchase orders')
+            ->assertSee('Stale-stock alerts');
     }
 
     public function test_reports_renders_kpi_strip(): void
@@ -50,6 +61,11 @@ class DashboardAnalyticsViewTest extends TestCase
             ->get(route('reports.index'))
             ->assertOk()
             ->assertSee('Stock Health')
-            ->assertSee('50%');
+            ->assertSee('50%')
+            ->assertSee('Daily')
+            ->assertSee('Weekly')
+            ->assertSee('Yearly')
+            ->assertSee('data-analytics-period="monthly"', false)
+            ->assertSee('"daily"', false);
     }
 }

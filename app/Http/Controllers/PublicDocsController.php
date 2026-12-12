@@ -49,6 +49,27 @@ class PublicDocsController extends Controller
             'file' => 'reports-and-analytics.md',
             'topics' => ['Dashboard', 'KPIs', 'Thresholds'],
         ],
+        'system-architecture' => [
+            'title' => 'System Architecture & Design',
+            'description' => 'How Stockroom is built: layers, request lifecycle, identity, integrations, and operations.',
+            'icon' => 'fa-solid fa-diagram-project',
+            'file' => 'system-architecture.md',
+            'topics' => ['Architecture', 'Security', 'Integrations'],
+        ],
+        'database-design' => [
+            'title' => 'Database Design',
+            'description' => 'Collections, fields, relationships, and example documents behind the workspace data.',
+            'icon' => 'fa-solid fa-database',
+            'file' => 'database-design.md',
+            'topics' => ['Firestore', 'Schema', 'Data model'],
+        ],
+        'features-and-decisions' => [
+            'title' => 'Features & Decisions',
+            'description' => 'Full capability map by area, roles, and the design decisions behind the system.',
+            'icon' => 'fa-solid fa-list-check',
+            'file' => 'features-and-decisions.md',
+            'topics' => ['Capabilities', 'Roles', 'Decisions'],
+        ],
         'faq' => [
             'title' => 'FAQ',
             'description' => 'Access, privacy, mobile use, refused dispatches, and who to contact for help.',

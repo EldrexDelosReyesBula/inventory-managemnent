@@ -11,6 +11,9 @@ import { initGlobalListeners } from './modules/events.js';
 import { openEditProductModal, closeEditProductModal, filterProductsTable, initProductManager } from './modules/product-manager.js';
 import { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, openEmailSuppliersModal, closeEmailSuppliersModal, openReorderModal, closeReorderModal, openStockInModal, closeStockInModal, closeCriticalStockModal, initSupplierManager } from './modules/supplier-manager.js';
 import { initTopbar, toggleNotifPanel, closeNotifPanel, toggleProfilePanel, closeProfilePanel } from './modules/topbar.js';
+import { initGlobalSearch } from './modules/global-search.js';
+import { initNotificationsPage, loadNotificationsPage } from './modules/notifications-page.js';
+import { initAnalyticsPeriods } from './modules/analytics-periods.js';
 
 // ---- Window globals for Blade template inline handlers ----
 window.showPage               = showPage;
@@ -33,6 +36,7 @@ window.closeReorderModal = closeReorderModal;
 window.openStockInModal = openStockInModal;
 window.closeStockInModal = closeStockInModal;
 window.closeCriticalStockModal = closeCriticalStockModal;
+window.loadNotificationsPage  = loadNotificationsPage;
 window.toggleNotifPanel       = toggleNotifPanel;
 window.closeNotifPanel        = closeNotifPanel;
 window.toggleProfilePanel     = toggleProfilePanel;
@@ -44,6 +48,9 @@ const initAll = () => {
     initProductManager();
     initSupplierManager();
     initTopbar();
+    initGlobalSearch();
+    initNotificationsPage();
+    initAnalyticsPeriods();
 };
 
 if (document.readyState === 'loading') {

@@ -49,6 +49,14 @@ numbers equal to what is physically on hand.
 Open your profile menu at the top-right of the header and choose
 **Sign Out**. This is recommended on shared or laboratory computers.
 
+## Service status and uptime monitoring
+
+Administrators monitor Stockroom with UptimeRobot. The monitor should ping
+the lightweight **`GET /ping`** endpoint (also available as `/healthz`),
+which returns a tiny JSON `{"status": "ok"}` response — no page rendering,
+no database work. That keeps the free-tier host awake between real visits
+without repeatedly rendering the login or dashboard pages.
+
 ## Who do I contact for help?
 
 Reach out to the ICS officers responsible for the inventory workspace, or

@@ -174,6 +174,7 @@ class InventoryController extends Controller
         $healthyPercent = $totalItems > 0 ? (int) round(($healthyCount / $totalItems) * 100) : 100;
         $yearStockIn = (int) $monthlyMovements->sum('in');
         $yearStockOut = (int) $monthlyMovements->sum('out');
+        $analyticsPeriods = $this->analyticsPeriods($movements);
 
         // Kumuha ng mga natatanging kategorya mula sa catalog para sa dynamic dropdowns
         $categories = $products->pluck('category')->unique()->filter()->values();
@@ -202,6 +203,9 @@ class InventoryController extends Controller
             'currencySymbol'    => $currencySymbol,
             'lowStockThreshold' => $lowStockThreshold,
             'defaultLocation'   => $workspaceSettings['default_location'],
+            'dailyDigestEnabled' => $workspaceSettings['daily_digest_enabled'],
+            'autoReorderEnabled' => $workspaceSettings['auto_reorder_enabled'],
+            'staleStockAlertsEnabled' => $workspaceSettings['stale_stock_alerts_enabled'],
             'monthlyMovements'  => $monthlyMovements,
             'maxMovementQty'    => $maxMovementQty,
             'dailyMovements'    => $dailyMovements,
@@ -211,8 +215,118 @@ class InventoryController extends Controller
             'healthyPercent'    => $healthyPercent,
             'yearStockIn'       => $yearStockIn,
             'yearStockOut'      => $yearStockOut,
+            'analyticsPeriods'  => $analyticsPeriods,
             'currentYear'       => $currentYear,
             'categories'        => $categories,
         ]);
+    }
+
+    /**
+     * Analytics datasets for the Reports period switcher
+     * (daily / weekly / monthly / yearly; monthly is the default view).
+     * Every bucket exists even when empty, so a new day/week/year always
+     * gets its own bar instead of accumulating into the current period.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function analyticsPeriods(iterable $movements): array
+    {
+        $events = [];
+        foreach ($movements as $movement) {
+            if (empty($movement->created_at)) {
+                continue;
+            }
+            try {
+                $date = Carbon::parse($movement->created_at);
+            } catch (\Throwable) {
+                continue;
+            }
+            $events[] = ['date' => $date, 'type' => $movement->type, 'qty' => (int) $movement->quantity];
+        }
+
+        $sum = function (callable $inBucket) use ($events): array {
+            $in = 0;
+            $out = 0;
+            foreach ($events as $event) {
+                if (! $inBucket($event['date'])) {
+                    continue;
+                }
+                if ($event['type'] === 'in') {
+                    $in += $event['qty'];
+                } elseif ($event['type'] === 'out') {
+                    $out += $event['qty'];
+                }
+            }
+
+            return ['in' => $in, 'out' => $out];
+        };
+
+        $dataset = function (string $title, string $subtitle, string $periodLabel, array $buckets) use ($sum): array {
+            $mapped = array_map(function (array $bucket) use ($sum): array {
+                $totals = $sum($bucket['match']);
+
+                return ['label' => $bucket['label'], 'title' => $bucket['title'], 'in' => $totals['in'], 'out' => $totals['out']];
+            }, $buckets);
+
+            return [
+                'title' => $title,
+                'subtitle' => $subtitle,
+                'period_label' => $periodLabel,
+                'total_in' => (int) array_sum(array_column($mapped, 'in')),
+                'total_out' => (int) array_sum(array_column($mapped, 'out')),
+                'max' => max(1, (int) max(array_map(fn (array $b): int => max($b['in'], $b['out']), $mapped ?: [['in' => 0, 'out' => 0]]))),
+                'buckets' => $mapped,
+            ];
+        };
+
+        $today = now()->startOfDay();
+
+        $dailyBuckets = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $day = $today->copy()->subDays($i);
+            $dailyBuckets[] = [
+                'label' => $day->format('d'),
+                'title' => $day->format('M j, Y'),
+                'match' => fn (Carbon $date): bool => $date->isSameDay($day),
+            ];
+        }
+
+        $weeklyBuckets = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $start = $today->copy()->subWeeks($i)->startOfWeek(Carbon::MONDAY);
+            $end = $start->copy()->addWeek();
+            $weeklyBuckets[] = [
+                'label' => $start->format('M j'),
+                'title' => 'Week of '.$start->format('M j, Y'),
+                'match' => fn (Carbon $date): bool => $date->gte($start) && $date->lt($end),
+            ];
+        }
+
+        $monthlyBuckets = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $monthlyBuckets[] = [
+                'label' => Carbon::create(now()->year, $month, 1)->format('M'),
+                'title' => Carbon::create(now()->year, $month, 1)->format('F Y'),
+                'match' => fn (Carbon $date): bool => $date->year === now()->year && $date->month === $month,
+            ];
+        }
+
+        $minEventYear = $events !== [] ? (int) min(array_map(fn (array $e): int => $e['date']->year, $events)) : now()->year;
+        $startYear = min($minEventYear, now()->year - 4);
+        $yearlyBuckets = [];
+        for ($year = $startYear; $year <= now()->year; $year++) {
+            $yearlyBuckets[] = [
+                'label' => (string) $year,
+                'title' => (string) $year,
+                'match' => fn (Carbon $date): bool => $date->year === $year,
+            ];
+        }
+
+        return [
+            'daily' => $dataset('Stock Movement — last 30 days', 'Firestore stock-in and stock-out activity by day.', 'Last 30 days', $dailyBuckets),
+            'weekly' => $dataset('Stock Movement — last 12 weeks', 'Firestore stock-in and stock-out activity by week (Mon–Sun).', 'Last 12 weeks', $weeklyBuckets),
+            'monthly' => $dataset('Stock Movement ('.now()->year.')', 'Firestore stock-in and stock-out activity by month.', (string) now()->year, $monthlyBuckets),
+            'yearly' => $dataset('Stock Movement by year', 'Firestore stock-in and stock-out activity by calendar year.', $startYear.'–'.now()->year, $yearlyBuckets),
+        ];
     }
 }

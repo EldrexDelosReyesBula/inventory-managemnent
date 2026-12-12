@@ -135,7 +135,108 @@ function initBarcodeAutomation() {
         const select = /** @type {HTMLSelectElement|null} */ (document.getElementById(selectId));
         const status = document.getElementById(statusId);
         if (!scanner || !select) return;
+
+        const wrap = /** @type {HTMLElement} */ (scanner.closest('.form-group') || scanner.parentElement);
+        wrap.classList.add('sku-live-wrap');
+        const box = document.createElement('div');
+        box.className = 'sku-live-results';
+        box.hidden = true;
+        wrap.appendChild(box);
+
+        /** @type {Array<any>} */
+        let items = [];
+        let activeIndex = -1;
+        let timer = null;
+
+        const choose = (/** @type {any} */ product) => {
+            if (!product) return;
+            scanner.value = product.sku;
+            select.value = product.sku;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            if (status) {
+                status.textContent = `Selected ${product.sku} — ${product.name} (${Number(product.quantity).toLocaleString()} pcs)`;
+                status.classList.remove('is-error');
+            }
+            box.hidden = true;
+            document.getElementById(quantityId)?.focus();
+        };
+
+        const markActive = () => {
+            box.querySelectorAll('.sku-live-item').forEach((el, i) => {
+                el.classList.toggle('is-active', i === activeIndex);
+            });
+        };
+
+        const renderItems = (/** @type {Array<any>} */ list) => {
+            items = list;
+            activeIndex = -1;
+            if (!list.length) {
+                box.hidden = true;
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = list.map((p, i) => `<button type="button" class="sku-live-item" data-index="${i}">`
+                + `<span><strong></strong><small></small></span>`
+                + `<span class="sku-live-qty"></span></button>`).join('');
+            box.querySelectorAll('.sku-live-item').forEach((el, i) => {
+                const strong = el.querySelector('strong');
+                const small = el.querySelector('small');
+                const qty = el.querySelector('.sku-live-qty');
+                if (strong) strong.textContent = list[i].name;
+                if (small) small.textContent = `${list[i].sku} · ${list[i].category || ''}`;
+                if (qty) qty.textContent = `${Number(list[i].quantity).toLocaleString()} pcs`;
+            });
+            box.hidden = false;
+        };
+
+        scanner.addEventListener('input', () => {
+            if (timer) window.clearTimeout(timer);
+            const q = scanner.value.trim();
+            if (q.length < 1) {
+                box.hidden = true;
+                return;
+            }
+            timer = window.setTimeout(async () => {
+                try {
+                    const res = await fetch(`/api/search?type=products&q=${encodeURIComponent(q)}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    renderItems(data.products || []);
+                } catch {
+                    box.hidden = true;
+                }
+            }, 180);
+        });
+
+        box.addEventListener('mousedown', (event) => {
+            const btn = /** @type {HTMLElement|null} */ (/** @type {any} */ (event.target).closest?.('[data-index]'));
+            if (!btn) return;
+            event.preventDefault();
+            choose(items[Number(btn.dataset.index)]);
+        });
+
         scanner.addEventListener('keydown', (event) => {
+            if (!box.hidden && items.length) {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    activeIndex = event.key === 'ArrowDown'
+                        ? Math.min(activeIndex + 1, items.length - 1)
+                        : Math.max(activeIndex - 1, 0);
+                    markActive();
+                    return;
+                }
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    choose(items[activeIndex] || items[0]);
+                    return;
+                }
+                if (event.key === 'Escape') {
+                    box.hidden = true;
+                    return;
+                }
+            }
             if (event.key !== 'Enter') return;
             event.preventDefault();
             const code = scanner.value.trim().toLocaleLowerCase();
@@ -153,6 +254,8 @@ function initBarcodeAutomation() {
             if (status) status.textContent = `Selected ${option.textContent?.trim() || option.value}`;
             document.getElementById(quantityId)?.focus();
         });
+
+        scanner.addEventListener('blur', () => window.setTimeout(() => { box.hidden = true; }, 180));
     });
 
     const pagePurchaseOrder = /** @type {HTMLSelectElement|null} */ (document.getElementById('stockInPagePurchaseOrder'));
@@ -174,23 +277,50 @@ function initBarcodeAutomation() {
     });
 }
 
-function exportVisibleProducts() {
+async function exportVisibleProducts() {
     const table = document.getElementById('productsTable');
-    if (!table) return;
-    const rows = Array.from(table.querySelectorAll('tbody tr.product-row'))
-        .filter((row) => /** @type {HTMLElement} */ (row).style.display !== 'none');
-    const header = Array.from(table.querySelectorAll('thead th')).slice(0, 7).map((cell) => cell.textContent.trim());
-    const records = [header, ...rows.map((row) => Array.from(row.querySelectorAll('td')).slice(0, 7).map((cell) => cell.textContent.trim()))];
-    const csv = records.map((record) => record.map((rawValue) => {
-        const value = /^[\s]*[=+@\-]/.test(rawValue) ? `'${rawValue}` : rawValue;
-        return `"${value.replaceAll('"', '""')}"`;
-    }).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `stockroom-products-${new Date().toISOString().slice(0, 10)}.csv`;
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const button = /** @type {HTMLButtonElement|null} */ (document.getElementById('exportProductsBtn'));
+    if (!table || !button) return;
+
+    const skus = Array.from(table.querySelectorAll('tbody tr.product-row'))
+        .filter((row) => /** @type {HTMLElement} */ (row).style.display !== 'none')
+        .map((row) => /** @type {HTMLElement} */ (row).dataset.sku)
+        .filter(Boolean);
+
+    const original = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Generating…';
+
+    try {
+        const response = await fetch('/products/export.xlsx', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ skus }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const blob = await response.blob();
+        const disposition = response.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="([^"]+)"/);
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = match?.[1] || `stockroom-products-${new Date().toISOString().slice(0, 10)}.xlsx`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+        console.warn('[products] Spreadsheet export failed:', error);
+    } finally {
+        button.disabled = false;
+        button.innerHTML = original;
+    }
 }
 
 /**

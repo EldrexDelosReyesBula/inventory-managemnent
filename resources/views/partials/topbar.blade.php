@@ -22,6 +22,19 @@
     {{-- Current page title --}}
     <div class="topbar-title" id="topbarTitle">Dashboard</div>
 
+    {{-- System-wide live search --}}
+    <div class="topbar-search" id="topbarSearch">
+        <button type="button" class="topbar-search-toggle" id="globalSearchToggle" aria-label="Toggle search" aria-expanded="false">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </button>
+        <div class="topbar-search-box" id="globalSearchBox">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="globalSearchInput" placeholder="Search products, suppliers, orders…"
+                   autocomplete="off" aria-label="Search the system" aria-expanded="false" aria-controls="globalSearchResults">
+            <div class="search-results global-search-results" id="globalSearchResults" hidden role="listbox" aria-label="Search results"></div>
+        </div>
+    </div>
+
     {{-- Right-side controls --}}
     <div class="topbar-controls" role="group" aria-label="Topbar actions">
 
@@ -56,8 +69,8 @@
                 </div>
 
                 <div class="dropdown-panel-footer">
-                    <button class="notif-view-all" onclick="showPage('low-stock'); closeNotifPanel();">
-                        View inventory alerts
+                    <button class="notif-view-all" onclick="showPage('notifications'); closeNotifPanel();">
+                        View all notifications
                     </button>
                 </div>
             </div>

@@ -20,7 +20,8 @@ const PAGE_TITLES = {
     'purchase-orders':    'Purchase Orders',
     'add-product':        'Add Product',
     suppliers:            'Suppliers',
-    reports:              'Reports',
+    reports:              'Reports & Analytics',
+    notifications:        'Notifications',
     settings:             'Settings',
 };
 
@@ -58,6 +59,9 @@ export function showPage(pageID) {
 
     updateNavActiveStates(pageID);
     updateTopbarTitle(pageID);
+    if (pageID === 'notifications' && typeof window.loadNotificationsPage === 'function') {
+        window.loadNotificationsPage();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

@@ -35,6 +35,7 @@
         <p class="nav-section-label nav-section-spaced">Manage</p>
         <button type="button" class="side-link {{ ($activePage ?? '') === 'suppliers' ? 'active' : '' }}" data-page="suppliers" onclick="showPage('suppliers'); closeSidebar();"><i class="fa-solid fa-truck" aria-hidden="true"></i><span class="side-link-label">Suppliers</span></button>
         <button type="button" class="side-link {{ ($activePage ?? '') === 'reports' ? 'active' : '' }}" data-page="reports" onclick="showPage('reports'); closeSidebar();"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="side-link-label">Analytics</span></button>
+        <button type="button" class="side-link {{ ($activePage ?? '') === 'notifications' ? 'active' : '' }}" data-page="notifications" onclick="showPage('notifications'); closeSidebar();"><i class="fa-solid fa-bell" aria-hidden="true"></i><span class="side-link-label">Notifications</span><span class="nav-badge" id="navNotifBadge" hidden>0</span></button>
         <a class="side-link" href="{{ route('docs.index') }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span class="side-link-label">Public Docs</span></a>
     </nav>
 

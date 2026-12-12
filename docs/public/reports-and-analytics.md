@@ -21,6 +21,19 @@ day** for the last week, and the activity feed lists the newest movements
 with a signed quantity (`+` received, `−` dispatched). Use it to spot
 unusual spikes — for example a large dispatch during an event day.
 
+## Period switcher: daily, weekly, monthly, yearly
+
+The stock movement chart can be viewed by **period** using the tabs above it:
+
+- **Daily** — the last 30 days, one bar per day, so activity on a specific
+  day is visible on its own instead of being folded into the month.
+- **Weekly** — the last 12 weeks (Monday–Sunday), one bar per week.
+- **Monthly** (default) — the current calendar year, one bar per month.
+- **Yearly** — one bar per calendar year.
+
+Switching periods also updates the Stock In / Stock Out KPI totals to match
+the selected window.
+
 ## Reports page KPIs
 
 - **Stock In / Stock Out this year** — total throughput for the calendar year.

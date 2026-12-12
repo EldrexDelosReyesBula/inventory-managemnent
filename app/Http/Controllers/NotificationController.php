@@ -80,29 +80,53 @@ class NotificationController extends Controller
                 || $storedAlert['threshold'] !== $alert['threshold'];
         })->sortBy('priority')->take(8)->values();
 
+        // Only icons bundled in the free FontAwesome CSS may be used —
+        // fa-arrow-down-to-line / fa-arrow-up-from-line are NOT in it (blank glyphs).
         $allowedIcons = [
             'fa-triangle-exclamation',
             'fa-circle-exclamation',
-            'fa-arrow-down-to-line',
-            'fa-arrow-up-from-line',
+            'fa-arrow-down',
+            'fa-arrow-up',
+            'fa-download',
+            'fa-upload',
+            'fa-calendar-day',
+            'fa-clipboard-list',
+            'fa-box-open',
+            'fa-clock',
+            'fa-robot',
             'fa-bell',
         ];
         $allowedColours = ['danger', 'warning', 'success', 'info'];
-        $allowedPages = ['low-stock', 'stock', 'products', 'suppliers', 'purchase-orders', 'reports', 'settings'];
+        $allowedPages = ['low-stock', 'stock', 'products', 'suppliers', 'purchase-orders', 'reports', 'settings', 'notifications', 'dashboard'];
         $storedNotifications = $stored
             ->sortByDesc(fn (array $item) => $item['created_at'] ?? '')
-            ->map(fn (array $item): array => [
-                'id' => $item['id'],
-                'type' => $item['type'] ?? 'inventory',
-                'icon' => in_array($item['icon'] ?? '', $allowedIcons, true) ? $item['icon'] : 'fa-bell',
-                'colour' => in_array($item['colour'] ?? '', $allowedColours, true) ? $item['colour'] : 'info',
-                'title' => $item['title'] ?? 'Inventory update',
-                'body' => $item['body'] ?? '',
-                'time' => $item['created_at'] ?? now()->toISOString(),
-                'page' => in_array($item['page'] ?? '', $allowedPages, true) ? $item['page'] : 'stock',
-                'product_id' => $item['product_id'] ?? null,
-                'read_at' => $item['read_at'] ?? null,
-            ]);
+            ->map(function (array $item) use ($allowedIcons, $allowedColours, $allowedPages): array {
+                // Older stored notifications may carry glyphs that are absent
+                // from the bundled FA CSS (they rendered as blank circles).
+                // Map only those known-broken values by type; anything else
+                // unknown keeps the generic bell fallback.
+                $brokenIcons = ['fa-arrow-down-to-line', 'fa-arrow-up-from-line', ''];
+                $storedIcon = (string) ($item['icon'] ?? '');
+                $iconWasBroken = in_array($storedIcon, $brokenIcons, true);
+                $type = (string) ($item['type'] ?? '');
+
+                return [
+                    'id' => $item['id'],
+                    'type' => $item['type'] ?? 'inventory',
+                    'icon' => in_array($storedIcon, $allowedIcons, true)
+                        ? $storedIcon
+                        : ($iconWasBroken ? $this->iconForType($type) : 'fa-bell'),
+                    'colour' => in_array($item['colour'] ?? '', $allowedColours, true)
+                        ? $item['colour']
+                        : ($iconWasBroken ? $this->colourForType($type) : 'info'),
+                    'title' => $item['title'] ?? 'Inventory update',
+                    'body' => $item['body'] ?? '',
+                    'time' => $item['created_at'] ?? now()->toISOString(),
+                    'page' => in_array($item['page'] ?? '', $allowedPages, true) ? $item['page'] : 'stock',
+                    'product_id' => $item['product_id'] ?? null,
+                    'read_at' => $item['read_at'] ?? null,
+                ];
+            });
 
         $legacyMovements = collect($firestore->all('stock_movements'))
             ->reject(fn (array $movement): bool => $storedMovementIds->has($movement['id'] ?? ''))
@@ -114,7 +138,7 @@ class NotificationController extends Controller
 
                 return [
                     'type' => $inbound ? 'stock_in' : 'stock_out',
-                    'icon' => $inbound ? 'fa-arrow-down-to-line' : 'fa-arrow-up-from-line',
+                    'icon' => $inbound ? 'fa-arrow-down' : 'fa-arrow-up',
                     'colour' => $inbound ? 'success' : 'info',
                     'title' => ($inbound ? 'Stock In: ' : 'Stock Out: ').$product['name'],
                     'body' => ($inbound ? '+' : '−').($movement['quantity'] ?? 0).' pcs · '.($movement['notes'] ?? ''),
@@ -124,11 +148,13 @@ class NotificationController extends Controller
                 ];
             });
 
+        $limit = min(100, max(1, (int) request()->query('limit', 20)));
+
         $all = $stockAlerts
             ->concat($storedNotifications)
             ->concat($legacyMovements)
             ->sortByDesc(fn ($item) => Carbon::parse($item['time'])->timestamp)
-            ->take(20)
+            ->take($limit)
             ->values()
             ->map(fn (array $item) => collect($item)->except('priority')->all());
 
@@ -148,5 +174,30 @@ class NotificationController extends Controller
         }
 
         return response()->json(['id' => $notification, 'read' => true]);
+    }
+
+    private function iconForType(string $type): string
+    {
+        return match ($type) {
+            'critical_stock' => 'fa-triangle-exclamation',
+            'low_stock' => 'fa-triangle-exclamation',
+            'approaching_low_stock' => 'fa-clock',
+            'stock_in' => 'fa-arrow-down',
+            'stock_out' => 'fa-arrow-up',
+            'daily_digest' => 'fa-calendar-day',
+            'auto_reorder' => 'fa-clipboard-list',
+            'stale_stock' => 'fa-box-open',
+            default => 'fa-bell',
+        };
+    }
+
+    private function colourForType(string $type): string
+    {
+        return match ($type) {
+            'critical_stock' => 'danger',
+            'low_stock', 'approaching_low_stock', 'daily_digest', 'stale_stock' => 'warning',
+            'stock_in' => 'success',
+            default => 'info',
+        };
     }
 }
