@@ -45,11 +45,13 @@ class ProductController extends Controller
 
         $data['supplier_id'] = $supplierId ?: null;
         $systemSettings = $settings->get($firestore);
+        $managedCategory = $this->managedCategory($firestore, (string) ($data['category'] ?? ''));
         $data['reorder_point_custom'] = (bool) ($data['reorder_point_custom'] ?? false);
         $data['reorder_point'] = $data['reorder_point_custom']
             ? (int) ($data['reorder_point'] ?? $systemSettings['low_stock_threshold'])
-            : $systemSettings['low_stock_threshold'];
-        $data['location'] = trim((string) ($data['location'] ?? '')) ?: $systemSettings['default_location'];
+            : $this->categoryReorderPoint($managedCategory) ?? $systemSettings['low_stock_threshold'];
+        $data['location'] = trim((string) ($data['location'] ?? ''))
+            ?: (($managedCategory['default_location'] ?? '') ?: $systemSettings['default_location']);
         $data['price'] = (float) ($data['price'] ?? 0);
         $data['created_at'] = now()->toISOString();
         $data['updated_at'] = $data['created_at'];
@@ -99,16 +101,50 @@ class ProductController extends Controller
 
         $data['supplier_id'] = $supplierId ?: null;
         $systemSettings = $settings->get($firestore);
+        $managedCategory = $this->managedCategory($firestore, (string) ($data['category'] ?? ''));
         $data['reorder_point_custom'] = (bool) ($data['reorder_point_custom'] ?? false);
         $data['reorder_point'] = $data['reorder_point_custom']
             ? (int) ($data['reorder_point'] ?? $systemSettings['low_stock_threshold'])
-            : $systemSettings['low_stock_threshold'];
-        $data['location'] = trim((string) ($data['location'] ?? '')) ?: $systemSettings['default_location'];
+            : $this->categoryReorderPoint($managedCategory) ?? $systemSettings['low_stock_threshold'];
+        $data['location'] = trim((string) ($data['location'] ?? ''))
+            ?: (($managedCategory['default_location'] ?? '') ?: $systemSettings['default_location']);
         $data['price'] = (float) ($data['price'] ?? 0);
         $data['updated_at'] = now()->toISOString();
         $updated = $firestore->update('products', $product, $data);
 
         return redirect()->route('products.index')->with('success', "Product '{$updated['name']}' ({$updated['sku']}) updated.");
+    }
+
+    /**
+     * The managed category row for a product category name, if one exists.
+     * Best-effort: category defaults are optional config, so a lookup failure
+     * must never block saving a product.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function managedCategory(FirestoreStore $firestore, string $name): ?array
+    {
+        if (trim($name) === '') {
+            return null;
+        }
+        try {
+            $match = collect($firestore->all('categories'))
+                ->first(fn (array $row): bool => strcasecmp(trim((string) ($row['name'] ?? '')), trim($name)) === 0);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+
+        return $match;
+    }
+
+    /** @param array<string, mixed>|null $managedCategory */
+    private function categoryReorderPoint(?array $managedCategory): ?int
+    {
+        return isset($managedCategory['reorder_point']) && $managedCategory['reorder_point'] !== null
+            ? (int) $managedCategory['reorder_point']
+            : null;
     }
 
     public function destroy(string $product, FirestoreStore $firestore): RedirectResponse

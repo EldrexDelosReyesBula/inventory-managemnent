@@ -46,6 +46,10 @@ validation errors (with old input). Validation rules are in
 | POST | `/suppliers/email` | `suppliers.email` | Send individual campaign emails (≤100) |
 | PUT | `/suppliers/{supplier}` | `suppliers.update` | Update supplier |
 | DELETE | `/suppliers/{supplier}` | `suppliers.destroy` | Delete supplier |
+| GET | `/inventory/manage` | `categories.index` | Inventory Management tab (categories) |
+| POST | `/inventory/categories` | `categories.store` | Create category (name, optional default location/reorder point) |
+| PUT | `/inventory/categories/{category}` | `categories.update` | Update category; rename cascades to products |
+| DELETE | `/inventory/categories/{category}` | `categories.destroy` | Delete category (refused while products use it) |
 | GET | `/reports` | `reports.index` | Reports & analytics tab |
 | GET | `/settings` | `settings.index` | Settings tab |
 | POST | `/settings` | `settings.update` | Save workspace settings + session display identity |

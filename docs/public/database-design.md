@@ -9,6 +9,7 @@ model every member can rely on: collections, fields, and relationships.
 | Collection | Purpose | One document represents |
 | --- | --- | --- |
 | `products` | The catalogue | One stock item |
+| `categories` | Managed product categories | One category |
 | `suppliers` | Vendor directory | One supplier |
 | `stock_movements` | Audit ledger | One receive/issue event |
 | `purchase_orders` | Restock orders | One order to a supplier |
@@ -24,7 +25,7 @@ are ISO-8601 strings, which keeps cross-collection sorting stable.
 | --- | --- | --- |
 | `sku` | string | Unique human-facing code; printed on labels and used for scanning |
 | `name` | string | Display name |
-| `category` | string | Free-text category (e.g. Accessories, Hardware) |
+| `category` | string | Category name (e.g. Accessories, Hardware); managed categories come from the `categories` collection |
 | `quantity` | integer | On-hand units — only changed by stock movements |
 | `reorder_point` | integer | Restock threshold (workspace default or per-product custom value) |
 | `reorder_point_custom` | boolean | Whether `reorder_point` overrides the workspace default |
@@ -32,6 +33,17 @@ are ISO-8601 strings, which keeps cross-collection sorting stable.
 | `location` | string | Aisle / shelf / bin |
 | `supplier_id` | string (ref) | Supplier document this product is ordered from |
 | `created_at`, `updated_at` | timestamp | Audit fields |
+
+## categories
+
+Managed from **Inventory → Management**. Products reference a category by
+name; renaming a category updates every product that uses it.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string | Unique (case-insensitive) category name shown in product dropdowns |
+| `default_location` | string \| null | Prefilled warehouse location for new products in this category |
+| `reorder_point` | integer \| null | Default restock threshold for the category's products (workspace default when null) |
 
 ## suppliers
 

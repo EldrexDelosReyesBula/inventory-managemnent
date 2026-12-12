@@ -26,6 +26,12 @@ flowchart TD
   also use your own code.
 - From the product list you can search by name or SKU, filter by category,
   edit details, and print a barcode label.
+- **Categories are managed under Inventory → Management**: add a category
+  there (with an optional default warehouse location and reorder point) and it
+  appears in the Add/Edit Product dropdowns. A category's default reorder
+  point applies to its products unless a product sets a custom one; deleting
+  is refused while products still use the category, and renaming a category
+  renames it on all its products at once.
 
 A printed label shows the product name, its SKU barcode, and the SKU in text:
 

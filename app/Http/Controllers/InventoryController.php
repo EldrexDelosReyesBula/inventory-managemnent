@@ -176,11 +176,69 @@ class InventoryController extends Controller
         $yearStockOut = (int) $monthlyMovements->sum('out');
         $analyticsPeriods = $this->analyticsPeriods($movements);
 
-        // Kumuha ng mga natatanging kategorya mula sa catalog para sa dynamic dropdowns
-        $categories = $products->pluck('category')->unique()->filter()->values();
+        // Managed categories (Inventory > Management) merged with whatever
+        // categories products already carry, for dropdowns and the overview
+        // table. The managed fetch is best-effort: if it fails, product-derived
+        // categories still render instead of breaking the whole page.
+        try {
+            $managedCategories = collect($firestore->all('categories'));
+        } catch (\Throwable $exception) {
+            report($exception);
+            $managedCategories = collect();
+        }
+        $managedCategories = $managedCategories
+            ->filter(fn (array $row): bool => trim((string) ($row['name'] ?? '')) !== '')
+            ->sortBy('name')
+            ->values();
+        $managedByLower = $managedCategories->keyBy(
+            fn (array $row): string => strtolower(trim((string) $row['name']))
+        );
+        $managedCategoryDefaults = $managedByLower->map(fn (array $row): array => [
+            'default_location' => $row['default_location'] ?? null,
+            'reorder_point' => $row['reorder_point'] ?? null,
+        ])->all();
+
+        $categories = $products->pluck('category')->unique()->filter()->values()
+            ->merge($managedCategories->pluck('name'))
+            ->unique(fn (string $name): string => strtolower(trim($name)))
+            ->values();
         if ($categories->isEmpty()) {
             $categories = collect(['Electronics', 'Accessories', 'Office Supplies', 'Hardware']);
         }
+
+        // Rows for the Management table: managed categories (even with zero
+        // products) plus product-only categories not yet managed.
+        $productsByLowerCategory = $products->groupBy(
+            fn (Product $product): string => strtolower(trim((string) ($product->category ?? '')))
+        );
+        $categoryOverview = $managedByLower->map(function (array $row, string $lower) use ($productsByLowerCategory, $lowStockThreshold): array {
+            $items = $productsByLowerCategory->get($lower, collect());
+
+            return [
+                'name' => trim((string) $row['name']),
+                'managed_id' => (string) ($row['id'] ?? ''),
+                'products_count' => $items->count(),
+                'total_units' => (int) $items->sum('quantity'),
+                'default_location' => $row['default_location'] ?? null,
+                'reorder_point' => $row['reorder_point'] ?? $lowStockThreshold,
+                'reorder_point_is_default' => ! isset($row['reorder_point']),
+            ];
+        })->values();
+        foreach ($productsByLowerCategory as $lower => $items) {
+            if ($lower === '' || $managedByLower->has($lower)) {
+                continue;
+            }
+            $categoryOverview->push([
+                'name' => (string) $items->first()->category,
+                'managed_id' => null,
+                'products_count' => $items->count(),
+                'total_units' => (int) $items->sum('quantity'),
+                'default_location' => null,
+                'reorder_point' => $lowStockThreshold,
+                'reorder_point_is_default' => true,
+            ]);
+        }
+        $categoryOverview = $categoryOverview->sortBy('name')->values();
 
         return view('inventory', [
             'activePage'        => $activePage,
@@ -218,6 +276,9 @@ class InventoryController extends Controller
             'analyticsPeriods'  => $analyticsPeriods,
             'currentYear'       => $currentYear,
             'categories'        => $categories,
+            'managedCategories' => $managedCategories,
+            'managedCategoryDefaults' => $managedCategoryDefaults,
+            'categoryOverview'  => $categoryOverview,
         ]);
     }
 

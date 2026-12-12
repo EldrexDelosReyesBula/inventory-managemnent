@@ -90,23 +90,30 @@
                 <div class="chart-header">
                     <div>
                         <p class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Stock activity · last 7 days</p>
-                        <p class="form-help">Units received and dispatched per day.</p>
+                        <p class="form-help">Received above the axis, dispatched below it (log scale, so a bulk receive doesn't flatten the other days).</p>
                     </div>
                     <div class="chart-legend">
                         <div class="legend-item"><span class="legend-dot legend-blue"></span><span>In</span></div>
                         <div class="legend-item"><span class="legend-dot legend-gray"></span><span>Out</span></div>
                     </div>
                 </div>
-                <div class="mini-chart" role="img" aria-label="Stock in and out over the last 7 days">
+                <div class="mini-chart is-diverging" role="img" aria-label="Stock in (above axis) and out (below axis) over the last 7 days, log scale">
                     @foreach ($dailyMovements as $day)
                         @php
-                            $inH = $day['in'] > 0 ? max(6, round(($day['in'] / $maxDailyQty) * 100)) : 0;
-                            $outH = $day['out'] > 0 ? max(6, round(($day['out'] / $maxDailyQty) * 100)) : 0;
+                            // Log-compressed heights: a bulk receive must not flatten
+                            // ordinary dispatches to invisibility. Zero stays a tick on the axis.
+                            $logH = fn (int $v): int => $v > 0 ? max(10, round(log10($v + 1) / log10($maxDailyQty + 1) * 100)) : 0;
+                            $net = (int) $day['in'] - (int) $day['out'];
+                            $tooltip = $day['label'].' '.$day['date'].': In '.number_format($day['in']).' pcs · Out '.number_format($day['out']).' pcs · Net '.($net >= 0 ? '+' : '−').number_format(abs($net)).' pcs';
                         @endphp
                         <div class="mini-col">
-                            <div class="mini-bars">
-                                <div class="mini-bar in" style="height: {{ $inH }}%;" title="{{ $day['label'] }} {{ $day['date'] }}: in {{ number_format($day['in']) }} pcs"></div>
-                                <div class="mini-bar out" style="height: {{ $outH }}%;" title="{{ $day['label'] }} {{ $day['date'] }}: out {{ number_format($day['out']) }} pcs"></div>
+                            <div class="mini-bars diverging">
+                                <div class="mini-diverge-half is-above">
+                                    <div class="mini-bar in {{ $day['in'] > 0 ? '' : 'is-zero' }}" style="height: {{ $logH((int) $day['in']) }}%;" title="{{ $tooltip }}"></div>
+                                </div>
+                                <div class="mini-diverge-half is-below">
+                                    <div class="mini-bar out {{ $day['out'] > 0 ? '' : 'is-zero' }}" style="height: {{ $logH((int) $day['out']) }}%;" title="{{ $tooltip }}"></div>
+                                </div>
                             </div>
                             <span class="mini-label {{ $day['is_today'] ? 'is-today' : '' }}">{{ $day['is_today'] ? 'Today' : $day['label'] }}</span>
                         </div>
@@ -277,7 +284,7 @@
                 </div>
                 <select class="filter-select" id="productCategoryFilter">
                     <option value="ALL">All Categories</option>
-                    @foreach ($products->pluck('category')->unique() as $cat)
+                    @foreach ($categories as $cat)
                         <option value="{{ strtoupper($cat) }}">{{ $cat }}</option>
                     @endforeach
                 </select>
@@ -572,8 +579,31 @@
         <div class="card">
             <h3 style="font-size: 15px; margin-bottom: 12px; color: #0f172a;">Warehouse Guidelines & Configuration</h3>
             <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
-                Items using the workspace default are checked against {{ $lowStockThreshold }} units. Early warnings begin at twice the reorder point, low stock begins at the reorder point, and critical stock begins at half the reorder point.
+                Add categories here and set each one's default warehouse location and reorder point — added categories immediately appear in the Add/Edit Product forms.
+                Products that don't use a custom reorder point are checked against their category's reorder point (or the workspace default of {{ $lowStockThreshold }} units). Early warnings begin at twice the reorder point, low stock begins at the reorder point, and critical stock begins at half the reorder point.
             </p>
+
+            <form method="POST" action="{{ route('categories.store') }}" style="margin-bottom: 24px;">
+                @csrf
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="newCategoryName">Category Name</label>
+                        <input type="text" name="name" id="newCategoryName" placeholder="e.g. Cables & Wiring" maxlength="80" value="{{ old('name') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newCategoryLocation">Default Location <span style="color: var(--n-400); font-weight: 400;">(optional)</span></label>
+                        <input type="text" name="default_location" id="newCategoryLocation" placeholder="Workspace default: {{ $defaultLocation }}" maxlength="120" value="{{ old('default_location') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="newCategoryReorderPoint">Default Reorder Point <span style="color: var(--n-400); font-weight: 400;">(optional)</span></label>
+                        <input type="number" name="reorder_point" id="newCategoryReorderPoint" placeholder="Workspace default: {{ $lowStockThreshold }}" min="0" value="{{ old('reorder_point') }}">
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit" style="margin-top: 12px;">
+                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Add category
+                </button>
+            </form>
+
             <div class="table-responsive">
                 <table class="simple-table">
                     <thead>
@@ -582,17 +612,68 @@
                             <th>Active Products</th>
                             <th>Total Units</th>
                             <th>Default Location</th>
+                            <th>Reorder Point</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($products->groupBy('category') as $category => $items)
+                        @forelse ($categoryOverview as $row)
                             <tr>
-                                <td><strong>{{ $category }}</strong></td>
-                                <td>{{ $items->count() }} items</td>
-                                <td>{{ number_format($items->sum('quantity')) }} pcs</td>
-                                <td>{{ $items->first()->location ?? 'General Storage' }}</td>
+                                <td>
+                                    <strong>{{ $row['name'] }}</strong>
+                                    @unless ($row['managed_id'])
+                                        <span class="role-badge" style="display: inline-flex; margin-left: 6px;">Not managed yet</span>
+                                    @endunless
+                                </td>
+                                <td>{{ $row['products_count'] }} items</td>
+                                <td>{{ number_format($row['total_units']) }} pcs</td>
+                                <td>
+                                    @if ($row['managed_id'] && $row['default_location'])
+                                        {{ $row['default_location'] }}
+                                    @else
+                                        <span style="color: var(--n-400);">{{ $defaultLocation }} (workspace default)</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    {{ number_format($row['reorder_point']) }} pcs
+                                    @if ($row['reorder_point_is_default'])
+                                        <span style="color: var(--n-400);">(workspace default)</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($row['managed_id'])
+                                        <button class="btn btn-outline" type="button" style="padding: 4px 10px; font-size: 12px;"
+                                            onclick="openEditCategoryModal(@js(['id' => $row['managed_id'], 'name' => $row['name'], 'default_location' => $row['default_location'], 'reorder_point' => $row['reorder_point_is_default'] ? null : $row['reorder_point']]))">
+                                            <i class="fa-solid fa-pen"></i> Edit
+                                        </button>
+                                        <form method="POST" action="{{ route('categories.destroy', $row['managed_id']) }}" style="display: inline;" onsubmit="return confirm('Delete the {{ $row['name'] }} category? This cannot be undone.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn-sm btn-danger-sm" type="submit" style="padding: 4px 10px; font-size: 12px;">
+                                                <i class="fa-solid fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    @else
+                                        {{-- Product-only category: one-click promotion into a managed category. --}}
+                                        <form method="POST" action="{{ route('categories.store') }}" style="display: inline-flex; gap: 6px; align-items: center;">
+                                            @csrf
+                                            <input type="hidden" name="name" value="{{ $row['name'] }}">
+                                            <input type="text" name="default_location" placeholder="Default location (optional)" maxlength="120" style="width: 150px;" aria-label="Default location for {{ $row['name'] }}">
+                                            <input type="number" name="reorder_point" placeholder="Reorder pt" min="0" style="width: 90px;" aria-label="Reorder point for {{ $row['name'] }}">
+                                            <button class="btn btn-outline" type="submit" style="padding: 4px 10px; font-size: 12px;">
+                                                <i class="fa-solid fa-plus"></i> Add category
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--n-400); padding: 24px 14px;">
+                                    No categories yet. Add your first category above.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -728,9 +809,10 @@
                         <label for="prodCategory">Category</label>
                         <select name="category" id="prodCategory" required>
                             @foreach ($categories as $cat)
-                                <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                                <option value="{{ $cat }}" data-default-location="{{ $managedCategoryDefaults[strtolower($cat)]['default_location'] ?? '' }}" {{ old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                             @endforeach
                         </select>
+                        <p class="form-help">Need a new category? Add it under Inventory → Management.</p>
                     </div>
                     <div class="form-group">
                         <label for="prodSupplier">Supplier / Vendor</label>
@@ -907,6 +989,10 @@
                     <p style="font-size: 12.5px; color: var(--n-500); margin: 3px 0 0;" id="analyticsChartSub">Firestore stock-in and stock-out activity by month.</p>
                 </div>
                 <div class="chart-legend">
+                    <div class="scale-toggle" role="group" aria-label="Chart scale">
+                        <button type="button" class="scale-toggle-btn is-active" data-analytics-scale="linear" aria-pressed="true" title="Linear scale — bar heights proportional to units">Linear</button>
+                        <button type="button" class="scale-toggle-btn" data-analytics-scale="log" aria-pressed="false" title="Log scale — compresses bulk movements so smaller ones stay visible">Log</button>
+                    </div>
                     <div class="legend-item">
                         <span class="legend-dot legend-blue"></span>
                         <span>Stock In</span>
@@ -942,13 +1028,16 @@
         <div class="card">
             <h3 style="font-size: 15px; margin-bottom: 16px; color: #0f172a;">Stock Distribution by Category</h3>
             @php
-                $categoryCounts = $products->groupBy('category')->map->count();
+                // Horizontal bars sorted largest-first; label carries both the
+                // product share and the unit volume behind it.
+                $categoryGroups = $products->groupBy('category')->sortByDesc(fn ($items) => $items->count());
                 $totalCatProducts = max($products->count(), 1);
                 $colors = ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'];
                 $colorIndex = 0;
             @endphp
-            @foreach ($categoryCounts as $catName => $count)
+            @foreach ($categoryGroups as $catName => $items)
                 @php
+                    $count = $items->count();
                     $pct = round(($count / $totalCatProducts) * 100);
                     $color = $colors[$colorIndex % count($colors)];
                     $colorIndex++;
@@ -956,7 +1045,7 @@
                 <div class="progress-group" style="margin-bottom: 12px;">
                     <div class="progress-header">
                         <span>{{ $catName }}</span>
-                        <span><strong>{{ $pct }}%</strong> ({{ $count }} items)</span>
+                        <span><strong>{{ $pct }}%</strong> ({{ $count }} items · {{ number_format($items->sum('quantity')) }} pcs)</span>
                     </div>
                     <div class="progress-bar-bg">
                         <div class="progress-bar-fill" style="width: {{ $pct }}%; background: {{ $color }};"></div>
@@ -1360,6 +1449,40 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeReorderModal()">Cancel</button>
                     <button class="btn btn-primary" type="submit"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Save purchase order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="editCategoryModal" role="dialog" aria-modal="true" aria-labelledby="editCategoryModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="editCategoryModalTitle"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit category</h3>
+                <button type="button" class="modal-close" onclick="closeEditCategoryModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <form id="editCategoryForm" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="editCategoryName">Category Name</label>
+                            <input type="text" name="name" id="editCategoryName" maxlength="80" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCategoryLocation">Default Location</label>
+                            <input type="text" name="default_location" id="editCategoryLocation" placeholder="Workspace default: {{ $defaultLocation }}" maxlength="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCategoryReorderPoint">Default Reorder Point</label>
+                            <input type="number" name="reorder_point" id="editCategoryReorderPoint" placeholder="Workspace default: {{ $lowStockThreshold }}" min="0">
+                        </div>
+                    </div>
+                    <p class="form-help">Renaming a category also updates every product in it. Products that use a custom reorder point keep their own value.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeEditCategoryModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Save category</button>
                 </div>
             </form>
         </div>

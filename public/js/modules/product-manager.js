@@ -384,6 +384,44 @@ export function closeEditProductModal() {
 }
 
 /**
+ * Open the Edit Category modal (Inventory > Management).
+ *
+ * @param {{id: string, name: string, default_location: string|null, reorder_point: number|string|null}} category
+ * @returns {void}
+ */
+export function openEditCategoryModal(category) {
+    const modal = document.getElementById('editCategoryModal');
+    const form = /** @type {HTMLFormElement|null} */ (document.getElementById('editCategoryForm'));
+
+    if (!modal || !form) return;
+
+    form.action = `/inventory/categories/${category.id}`;
+
+    const setVal = (/** @type {string} */ id, /** @type {string|number|null} */ val) => {
+        const input = /** @type {HTMLInputElement|null} */ (document.getElementById(id));
+        if (input) input.value = val ?? '';
+    };
+
+    setVal('editCategoryName', category.name);
+    setVal('editCategoryLocation', category.default_location);
+    setVal('editCategoryReorderPoint', category.reorder_point);
+
+    modal.classList.add('show');
+}
+
+/**
+ * Close the Edit Category modal dialog.
+ *
+ * @returns {void}
+ */
+export function closeEditCategoryModal() {
+    const modal = document.getElementById('editCategoryModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+/**
  * Simulan ang event listeners para sa search, filter, at modal backdrop clicks.
  *
  * @returns {void}
@@ -405,6 +443,15 @@ export function initProductManager() {
         if (reorderPointInput) reorderPointInput.disabled = !customReorderPoint.checked;
     });
     document.getElementById('exportProductsBtn')?.addEventListener('click', exportVisibleProducts);
+
+    // Add Product: choosing a managed category prefills its default location.
+    const prodCategory = /** @type {HTMLSelectElement|null} */ (document.getElementById('prodCategory'));
+    const prodLocation = /** @type {HTMLInputElement|null} */ (document.getElementById('prodLocation'));
+    prodCategory?.addEventListener('change', () => {
+        const defaultLocation = prodCategory.selectedOptions?.[0]?.dataset?.defaultLocation || '';
+        if (prodLocation && defaultLocation) prodLocation.value = defaultLocation;
+    });
+
     initBarcodeAutomation();
 
     // Modal background click dismissal: kapag nag-click sa labas ng card, isara
@@ -413,6 +460,15 @@ export function initProductManager() {
         modal.addEventListener('click', (event) => {
             if (event.target === modal) {
                 closeEditProductModal();
+            }
+        });
+    }
+
+    const categoryModal = document.getElementById('editCategoryModal');
+    if (categoryModal) {
+        categoryModal.addEventListener('click', (event) => {
+            if (event.target === categoryModal) {
+                closeEditCategoryModal();
             }
         });
     }

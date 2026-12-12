@@ -10,6 +10,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\OnePassAuthController;
 use App\Http\Controllers\OnePassWebhookController;
 use App\Http\Controllers\PublicDocsController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\OnePassNotificationsController;
 use App\Http\Controllers\SearchController;
@@ -57,6 +58,12 @@ Route::middleware('onepass.auth')->group(function (): void {
 Route::get('/', [InventoryController::class, 'index'])->name('inventory.index');
 Route::get('/dashboard', [InventoryController::class, 'index'])->name('dashboard');
 Route::get('/inventory', [InventoryController::class, 'overview'])->name('inventory.overview');
+
+// Managed product categories (Inventory > Management page)
+Route::get('/inventory/manage', [CategoryController::class, 'index'])->name('categories.index');
+Route::post('/inventory/categories', [CategoryController::class, 'store'])->name('categories.store');
+Route::put('/inventory/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+Route::delete('/inventory/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
 // Spreadsheet export (registered before /products/{product})
 Route::get('/products/export.xlsx', [ExportController::class, 'products'])->name('products.export');

@@ -2362,6 +2362,32 @@ dialog.barcode-dialog { overflow-y: auto; }
 .bar-chart-wrapper { overflow-x: auto; }
 #analyticsChart.is-daily .chart-col { flex: 1 0 30px; }
 #analyticsChart .col-label { white-space: nowrap; }
+
+/* ---- Stock Movement line chart (SVG) + Linear/Log scale toggle ---- */
+.analytics-svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.analytics-svg .analytics-grid { stroke: var(--n-100); stroke-width: 1; }
+.analytics-svg .analytics-axis { stroke: var(--n-200); stroke-width: 1; }
+.analytics-svg .analytics-axis-label { fill: var(--n-400); font-size: 10px; font-family: var(--font-mono); }
+.analytics-svg .analytics-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.analytics-svg .series-in { stroke: var(--chart-1); }
+.analytics-svg .series-out { stroke: var(--chart-2); }
+.analytics-svg .analytics-area { fill: var(--chart-1); opacity: .07; }
+.analytics-svg .analytics-marker { stroke: #fff; stroke-width: 1.5; cursor: pointer; }
+.analytics-svg .analytics-marker.series-in { fill: var(--chart-1); }
+.analytics-svg .analytics-marker.series-out { fill: var(--chart-2); }
+.scale-toggle { display: inline-flex; border: 1px solid var(--border); background: var(--card); }
+.scale-toggle-btn {
+    min-height: 28px; padding: 0 10px; border: 0; background: transparent;
+    color: var(--muted-foreground); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.scale-toggle-btn + .scale-toggle-btn { border-left: 1px solid var(--border); }
+.scale-toggle-btn.is-active { background: var(--primary); color: #fff; }
+
+/* ---- Dashboard 7-day diverging bars (In above axis, Out below) ---- */
+.mini-bars.diverging { display: grid; grid-template-rows: 1fr 1fr; align-items: stretch; }
+.mini-diverge-half { display: flex; justify-content: center; align-items: flex-end; gap: 3px; min-height: 0; }
+.mini-diverge-half.is-below { align-items: flex-start; border-top: 1px solid var(--border); }
+.mini-bar.is-zero { height: 3px !important; background: var(--n-300); opacity: .55; }
 @media (max-width: 560px) {
     .analytics-period-tabs { width: 100%; }
     .analytics-period-tabs .notif-tab { flex: 1; padding: 0 8px; }

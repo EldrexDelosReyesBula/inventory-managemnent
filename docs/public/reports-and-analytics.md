@@ -17,7 +17,10 @@ separate data entry.
 ## Last 7 days & recent activity
 
 The dashboard activity chart compares **stock received vs. dispatched per
-day** for the last week, and the activity feed lists the newest movements
+day** for the last week as diverging bars — received above the axis,
+dispatched below it — on a log scale so one bulk receive doesn't flatten
+ordinary days. Hover any bar for the exact In, Out, and Net figures. The
+activity feed lists the newest movements
 with a signed quantity (`+` received, `−` dispatched). Use it to spot
 unusual spikes — for example a large dispatch during an event day.
 
@@ -25,14 +28,18 @@ unusual spikes — for example a large dispatch during an event day.
 
 The stock movement chart can be viewed by **period** using the tabs above it:
 
-- **Daily** — the last 30 days, one bar per day, so activity on a specific
+- **Daily** — the last 30 days, one point per day, so activity on a specific
   day is visible on its own instead of being folded into the month.
-- **Weekly** — the last 12 weeks (Monday–Sunday), one bar per week.
-- **Monthly** (default) — the current calendar year, one bar per month.
-- **Yearly** — one bar per calendar year.
+- **Weekly** — the last 12 weeks (Monday–Sunday), one point per week.
+- **Monthly** (default) — the current calendar year, one point per month.
+- **Yearly** — one point per calendar year.
 
-Switching periods also updates the Stock In / Stock Out KPI totals to match
-the selected window.
+The movement chart is a **line chart with markers** for Stock In and Stock
+Out; quiet periods sit on the baseline instead of disappearing, and hovering
+a point shows exact In, Out, and Net units. Use the **Linear/Log toggle**:
+Log compresses a single bulk receive so ordinary movements stay readable
+alongside it. Switching periods also updates the Stock In / Stock Out KPI
+totals to match the selected window.
 
 ## Reports page KPIs
 
@@ -42,7 +49,8 @@ the selected window.
   restock territory.
 - **Needs Restock** — the live count of products at or below reorder point.
 - **Monthly chart** — stock in/out by month for the current year.
-- **Category distribution** — share of products per category, useful when
+- **Category distribution** — horizontal bars sorted largest-first showing
+  the share of products per category and the units behind it, useful when
   planning purchases for a project (e.g. accessories vs. hardware).
 
 ## How restock levels are decided

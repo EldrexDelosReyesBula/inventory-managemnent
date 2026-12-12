@@ -8,7 +8,7 @@
 import { showPage, updateNavActiveStates, inventorySubPages } from './modules/navigation.js';
 import { openSidebar, closeSidebar, toggleSideInventory } from './modules/sidebar.js';
 import { initGlobalListeners } from './modules/events.js';
-import { openEditProductModal, closeEditProductModal, filterProductsTable, initProductManager } from './modules/product-manager.js';
+import { openEditProductModal, closeEditProductModal, openEditCategoryModal, closeEditCategoryModal, filterProductsTable, initProductManager } from './modules/product-manager.js';
 import { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, openEmailSuppliersModal, closeEmailSuppliersModal, openReorderModal, closeReorderModal, openStockInModal, closeStockInModal, closeCriticalStockModal, initSupplierManager } from './modules/supplier-manager.js';
 import { initTopbar, toggleNotifPanel, closeNotifPanel, toggleProfilePanel, closeProfilePanel } from './modules/topbar.js';
 import { initGlobalSearch } from './modules/global-search.js';
@@ -24,6 +24,8 @@ window.closeSidebar           = closeSidebar;
 window.toggleSideInventory    = toggleSideInventory;
 window.openEditProductModal   = openEditProductModal;
 window.closeEditProductModal  = closeEditProductModal;
+window.openEditCategoryModal  = openEditCategoryModal;
+window.closeEditCategoryModal = closeEditCategoryModal;
 window.filterProductsTable    = filterProductsTable;
 window.openAddSupplierModal   = openAddSupplierModal;
 window.closeAddSupplierModal  = closeAddSupplierModal;
@@ -78,6 +80,8 @@ export {
     toggleSideInventory,
     openEditProductModal,
     closeEditProductModal,
+    openEditCategoryModal,
+    closeEditCategoryModal,
     filterProductsTable,
     openAddSupplierModal,
     closeAddSupplierModal,

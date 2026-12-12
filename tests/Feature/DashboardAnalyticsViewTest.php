@@ -46,7 +46,11 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('movements today')
             // phpunit pins MAIL_MAILER=array, so the supplier email composer
             // must show its not-configured notice instead of a live Send.
-            ->assertSee('Email delivery is not configured on this deployment yet');
+            ->assertSee('Email delivery is not configured on this deployment yet')
+            // 7-day activity is a diverging (in above / out below) log chart
+            // whose tooltips carry exact In/Out/Net values.
+            ->assertSee('is-diverging', false)
+            ->assertSee('Net +7 pcs', false);
     }
 
     public function test_settings_renders_automation_toggles(): void
@@ -73,6 +77,9 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('"daily"', false)
             // Entry script must be cache-busted, otherwise browsers can keep
             // serving a stale script.js without the analytics period switcher.
-            ->assertSee('js/script.js?v=', false);
+            ->assertSee('js/script.js?v=', false)
+            // Stock Movement is a line chart with a Linear/Log scale toggle.
+            ->assertSee('data-analytics-scale="linear"', false)
+            ->assertSee('data-analytics-scale="log"', false);
     }
 }
