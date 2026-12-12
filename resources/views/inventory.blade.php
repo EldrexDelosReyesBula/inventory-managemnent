@@ -1055,12 +1055,16 @@
         </div>
     </section>
 
-    {{-- 11b. Notifications (OnePass inbox + ICS IMS alerts) --}}
+    {{-- 11b. Notifications (ICS IMS alerts only).
+         Privacy boundary: ICS IMS may PUSH stock alerts to a member's
+         OnePass account (notification.send), but it never reads the
+         member's OnePass inbox — other apps' and system/security
+         notifications are not ICS IMS's to see. --}}
     <section class="page {{ ($activePage ?? '') === 'notifications' ? 'active' : '' }}" id="notifications">
         <div class="page-header page-header-with-action">
             <div class="page-header-text">
                 <h1>Notifications</h1>
-                <p>Your OnePass inbox and ICS IMS stock alerts in one place.</p>
+                <p>ICS IMS stock alerts for your workspace. When enabled by an administrator, these alerts are also pushed to your OnePass account — ICS IMS never reads your OnePass inbox.</p>
             </div>
             <div class="page-header-actions">
                 <button type="button" class="btn btn-outline" id="notifMarkAllBtn">
@@ -1069,26 +1073,8 @@
             </div>
         </div>
 
-        <div class="notif-tabs" role="tablist" aria-label="Notification sources">
-            <button type="button" class="notif-tab is-active" data-notif-tab="onepass" role="tab" aria-selected="true">
-                <i class="fa-solid fa-inbox" aria-hidden="true"></i> OnePass inbox
-                <span class="notif-tab-count" id="onepassNotifCount" hidden>0</span>
-            </button>
-            <button type="button" class="notif-tab" data-notif-tab="alerts" role="tab" aria-selected="false">
-                <i class="fa-solid fa-bell" aria-hidden="true"></i> ICS IMS alerts
-                <span class="notif-tab-count" id="localNotifCount" hidden>0</span>
-            </button>
-        </div>
-
         <div class="card">
-            <div id="onepassNotifPane">
-                <div class="notif-page-list" id="onepassNotifList">
-                    <div class="notif-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Loading your OnePass inbox…</span></div>
-                </div>
-                <p class="form-help" id="onepassNotifNote">Delivered to your verified OnePass account. Stock alerts are also sent to OnePass when enabled by an administrator.</p>
-            </div>
-
-            <div id="localNotifPane" hidden>
+            <div id="localNotifPane">
                 <div class="notif-filter-chips" id="localNotifFilters" role="group" aria-label="Filter alerts">
                     <button type="button" class="notif-chip is-active" data-notif-filter="all">All</button>
                     <button type="button" class="notif-chip" data-notif-filter="unread">Unread</button>

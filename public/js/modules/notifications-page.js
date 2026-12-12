@@ -1,12 +1,16 @@
 /**
  * @file notifications-page.js
- * @description Dedicated Notifications page: the member's OnePass inbox
- * (via the server-side /api/onepass/notifications proxy) and ICS IMS
- * alerts (via /api/notifications), with filters and mark-read actions.
+ * @description Dedicated Notifications page: ICS IMS local alerts (via
+ * /api/notifications), with filters and mark-read actions.
+ *
+ * Privacy boundary: this app may PUSH stock alerts to a member's OnePass
+ * account (notification.send, server-side), but it must never READ the
+ * member's OnePass inbox — other apps' and OnePass system/security
+ * notifications are not visible to ICS IMS. There is deliberately no
+ * inbox tab or proxy here.
  */
 
 const state = {
-    tab: 'onepass',
     filter: 'all',
     /** @type {Array<any>} */
     local: [],
@@ -48,13 +52,6 @@ function iconFor(item) {
     return TYPE_ICONS[item.type] || ['fa-bell', 'info'];
 }
 
-function setCount(id, value) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = value > 9 ? '9+' : String(value);
-    el.hidden = !value;
-}
-
 function syncBadges(unread) {
     const display = unread > 9 ? '9+' : String(unread);
     const badge = document.getElementById('notifBadge');
@@ -69,22 +66,21 @@ function syncBadges(unread) {
     }
 }
 
-function itemHtml(item, kind) {
+function itemHtml(item) {
     const [icon, colour] = iconFor(item);
     const unread = !item.read_at;
     const markButton = item.id && unread
-        ? `<button type="button" class="notif-mark-read" data-mark-read="${kind}" data-id="${escapeHtml(item.id)}">Mark read</button>`
+        ? `<button type="button" class="notif-mark-read" data-mark-read="local" data-id="${escapeHtml(item.id)}">Mark read</button>`
         : '';
     const action = item.action_url
         ? `<a class="notif-action-link" href="${escapeHtml(item.action_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.action_label || 'Open')}</a>`
         : '';
-    const source = kind === 'onepass' && item.source_app ? `<span class="notif-source">${escapeHtml(item.source_app)}</span>` : '';
 
     return `<div class="notif-page-item ${unread ? 'is-unread' : ''}">`
         + `<span class="notif-icon ${escapeHtml(colour)}" aria-hidden="true"><i class="fa-solid ${escapeHtml(icon)}"></i></span>`
         + `<span class="notif-content"><p class="notif-title">${escapeHtml(item.title)}</p>`
         + (item.body ? `<p class="notif-body">${escapeHtml(item.body)}</p>` : '')
-        + `<p class="notif-time">${escapeHtml(relativeTime(item.time))} ${source}</p></span>`
+        + `<p class="notif-time">${escapeHtml(relativeTime(item.time))}</p></span>`
         + `<span class="notif-item-actions">${action}${markButton}</span>`
         + `</div>`;
 }
@@ -105,7 +101,7 @@ function renderLocal() {
     if (!list) return;
     const visible = state.local.filter(matchesFilter);
     list.innerHTML = visible.length
-        ? visible.map((item) => itemHtml(item, 'local')).join('')
+        ? visible.map((item) => itemHtml(item)).join('')
         : '<div class="notif-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Nothing here yet.</span></div>';
 }
 
@@ -116,7 +112,6 @@ async function loadLocal() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         state.local = data.notifications || [];
-        setCount('localNotifCount', data.unread || 0);
         syncBadges(data.unread || 0);
         renderLocal();
     } catch {
@@ -124,77 +119,21 @@ async function loadLocal() {
     }
 }
 
-async function loadOnePass() {
-    const list = document.getElementById('onepassNotifList');
-    const note = document.getElementById('onepassNotifNote');
-    try {
-        const res = await fetch('/api/onepass/notifications?per_page=50', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        if (!data.configured) {
-            if (list) list.innerHTML = '<div class="notif-empty"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Your OnePass inbox is not available for this session. ICS IMS alerts are on the other tab.</span></div>';
-            setCount('onepassNotifCount', 0);
-            return;
-        }
-
-        const items = data.notifications || [];
-        setCount('onepassNotifCount', data.unread || 0);
-        if (note) {
-            note.textContent = data.error
-                ? 'OnePass could not be reached right now — showing ICS IMS alerts below may help.'
-                : `${data.unread || 0} unread in your OnePass inbox · delivered to your verified OnePass account.`;
-        }
-        if (list) {
-            list.innerHTML = items.length
-                ? items.map((item) => itemHtml(item, 'onepass')).join('')
-                : '<div class="notif-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Your OnePass inbox is empty.</span></div>';
-        }
-    } catch {
-        if (list) list.innerHTML = '<div class="notif-empty"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>Could not load your OnePass inbox.</span></div>';
-    }
-}
-
 async function markAllRead() {
-    if (state.tab === 'onepass') {
-        const unreadIds = [];
-        document.querySelectorAll('#onepassNotifList [data-mark-read="onepass"]').forEach((btn) => unreadIds.push(btn.dataset.id));
-        await Promise.all(unreadIds.map((id) => fetch(`/api/onepass/notifications/${encodeURIComponent(id)}/read`, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-        }).catch(() => null)));
-        await loadOnePass();
-    } else {
-        const unreadIds = state.local.filter((i) => i.id && !i.read_at).map((i) => i.id);
-        await Promise.all(unreadIds.map((id) => fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-        }).catch(() => null)));
-        await loadLocal();
-    }
+    const unreadIds = state.local.filter((i) => i.id && !i.read_at).map((i) => i.id);
+    await Promise.all(unreadIds.map((id) => fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+    }).catch(() => null)));
+    await loadLocal();
 }
 
 export function loadNotificationsPage() {
-    if (state.tab === 'onepass') loadOnePass();
-    else loadLocal();
+    loadLocal();
 }
 
 export function initNotificationsPage() {
     window.loadNotificationsPage = loadNotificationsPage;
-
-    document.querySelectorAll('[data-notif-tab]').forEach((tab) => {
-        tab.addEventListener('click', () => {
-            state.tab = tab.dataset.notifTab || 'onepass';
-            document.querySelectorAll('[data-notif-tab]').forEach((el) => {
-                const active = el === tab;
-                el.classList.toggle('is-active', active);
-                el.setAttribute('aria-selected', String(active));
-            });
-            document.getElementById('onepassNotifPane')?.toggleAttribute('hidden', state.tab !== 'onepass');
-            document.getElementById('localNotifPane')?.toggleAttribute('hidden', state.tab !== 'local' && state.tab !== 'alerts');
-            loadNotificationsPage();
-        });
-    });
 
     document.querySelectorAll('[data-notif-filter]').forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -209,13 +148,11 @@ export function initNotificationsPage() {
     document.getElementById('notifications')?.addEventListener('click', async (event) => {
         const btn = /** @type {HTMLElement|null} */ (/** @type {any} */ (event.target).closest?.('[data-mark-read]'));
         if (!btn) return;
-        const kind = btn.dataset.markRead;
         const id = btn.dataset.id;
         if (!id) return;
         btn.setAttribute('disabled', 'true');
-        const url = kind === 'onepass' ? `/api/onepass/notifications/${encodeURIComponent(id)}/read` : `/api/notifications/${encodeURIComponent(id)}/read`;
         try {
-            await fetch(url, {
+            await fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
             });
@@ -223,7 +160,6 @@ export function initNotificationsPage() {
             btn.removeAttribute('disabled');
             return;
         }
-        if (kind === 'onepass') loadOnePass();
-        else loadLocal();
+        loadLocal();
     });
 }

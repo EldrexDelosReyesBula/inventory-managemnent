@@ -55,10 +55,14 @@ export function initAnalyticsPeriods() {
     /** Y-axis tick values for the active scale. */
     const ticksFor = (/** @type {number} */ max) => {
         if (scaleMode === 'log') {
+            // Decades only (the "1" tick collides with 0 on a log scale);
+            // step by 100x once there would be too many labels to read.
+            if (max < 10) return [0, max];
+            const maxExponent = Math.floor(Math.log10(max));
+            const step = maxExponent > 5 ? 2 : 1;
             const ticks = [0];
-            for (let decade = 1; decade <= max; decade *= 10) ticks.push(decade);
-            if (ticks[ticks.length - 1] !== max && max <= 10) ticks.push(max);
-            return [...new Set(ticks)];
+            for (let e = step; e <= maxExponent; e += step) ticks.push(10 ** e);
+            return ticks;
         }
         return [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
     };
@@ -146,6 +150,10 @@ export function initAnalyticsPeriods() {
         setText('reportStockOutSub', outSub);
 
         chart.classList.toggle('is-daily', key === 'daily');
+        // The container starts as the server-rendered bar chart (fixed
+        // height, flex) — drop that sizing once the SVG takes over, or the
+        // line chart's top (e.g. a bulk-receive spike) gets clipped.
+        chart.classList.add('is-line-chart');
         renderChart(period);
     };
 

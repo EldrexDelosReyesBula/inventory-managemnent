@@ -41,7 +41,10 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('Stock activity')
             ->assertSee('Recent activity')
             ->assertSee('Widget')
-            ->assertSee('OnePass inbox')
+            // Privacy boundary: no OnePass inbox tab/proxy — the app pushes
+            // alerts to OnePass but never reads a member's inbox back.
+            ->assertDontSee('id="onepassNotifList"', false)
+            ->assertSee('never reads your OnePass inbox')
             ->assertSee('Search by name or SKU')
             ->assertSee('movements today')
             // phpunit pins MAIL_MAILER=array, so the supplier email composer
@@ -51,6 +54,19 @@ class DashboardAnalyticsViewTest extends TestCase
             // whose tooltips carry exact In/Out/Net values.
             ->assertSee('is-diverging', false)
             ->assertSee('Net +7 pcs', false);
+    }
+
+    public function test_onepass_inbox_proxy_endpoints_are_gone(): void
+    {
+        // The app may push to OnePass (notification.send) but must never
+        // read a member's inbox back — the proxy routes are removed.
+        $this->withSession(['onepass_user' => ['sub' => 'member-1']])
+            ->getJson('/api/onepass/notifications')
+            ->assertNotFound();
+
+        $this->withSession(['onepass_user' => ['sub' => 'member-1']])
+            ->postJson('/api/onepass/notifications/op-1/read')
+            ->assertNotFound();
     }
 
     public function test_settings_renders_automation_toggles(): void

@@ -12,7 +12,6 @@ use App\Http\Controllers\OnePassWebhookController;
 use App\Http\Controllers\PublicDocsController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExportController;
-use App\Http\Controllers\OnePassNotificationsController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -103,9 +102,10 @@ Route::post('/settings', [SettingController::class, 'update'])->name('settings.u
 Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
-// OnePass inbox proxy (member's OnePass notifications, via session token)
-Route::get('/api/onepass/notifications', [OnePassNotificationsController::class, 'index'])->name('onepass.notifications.index');
-Route::post('/api/onepass/notifications/{notification}/read', [OnePassNotificationsController::class, 'markRead'])->name('onepass.notifications.read');
+// NOTE: there is deliberately no OnePass inbox read proxy. ICS IMS may
+// PUSH alerts to OnePass (notification.send), but it must never read a
+// member's OnePass notifications back — other apps' and OnePass
+// system/security notifications are not visible to this app.
 
 // System-wide live search (topbar + stock SKU fields)
 Route::get('/api/search', [SearchController::class, 'index'])->name('search.index');
