@@ -189,6 +189,10 @@ function initBarcodeAutomation() {
             box.hidden = false;
         };
 
+        scanner.addEventListener('focus', () => {
+            if (scanner.value.trim()) scanner.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
         scanner.addEventListener('input', () => {
             if (timer) window.clearTimeout(timer);
             const q = scanner.value.trim();

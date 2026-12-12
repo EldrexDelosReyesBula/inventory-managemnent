@@ -443,9 +443,9 @@
         </div>
         <div class="card stock-operation-card">
             <div class="form-group stock-scan-field">
-                <label for="stockInPageBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                <label for="stockInPageBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or search existing product</label>
                 <div class="stock-scan-row">
-                    <input type="text" id="stockInPageBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                    <input type="text" id="stockInPageBarcodeScan" placeholder="Search by name or SKU, scan, or enter an exact SKU…" autocomplete="off">
                     <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockInPageBarcodeScan">
                         <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
                     </button>
@@ -513,9 +513,9 @@
         <div class="card stock-operation-card">
             {{-- Quick Barcode / SKU Scanner input --}}
             <div class="form-group stock-scan-field">
-                <label for="stockOutBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                <label for="stockOutBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or search existing product</label>
                 <div class="stock-scan-row">
-                    <input type="text" id="stockOutBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                    <input type="text" id="stockOutBarcodeScan" placeholder="Search by name or SKU, scan, or enter an exact SKU…" autocomplete="off">
                     <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockOutBarcodeScan">
                         <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
                     </button>
@@ -1296,9 +1296,9 @@
                 <div class="modal-body">
                     <input type="hidden" name="purchase_order_id" id="stockInPurchaseOrderId" value="{{ old('purchase_order_id') }}">
                     <div class="form-group stock-scan-field">
-                        <label for="stockInBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or enter SKU</label>
+                        <label for="stockInBarcodeScan"><i class="fa-solid fa-barcode" aria-hidden="true"></i> Scan or search existing product</label>
                         <div class="stock-scan-row">
-                            <input type="text" id="stockInBarcodeScan" placeholder="Scan or enter product SKU" autocomplete="off">
+                            <input type="text" id="stockInBarcodeScan" placeholder="Search by name or SKU, scan, or enter an exact SKU…" autocomplete="off">
                             <button type="button" class="stock-camera-btn" data-open-camera data-camera-target="stockInBarcodeScan">
                                 <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
                             </button>

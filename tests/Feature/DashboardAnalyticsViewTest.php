@@ -42,6 +42,7 @@ class DashboardAnalyticsViewTest extends TestCase
             ->assertSee('Recent activity')
             ->assertSee('Widget')
             ->assertSee('OnePass inbox')
+            ->assertSee('Search by name or SKU')
             ->assertSee('movements today');
     }
 

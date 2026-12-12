@@ -19,7 +19,9 @@ class PublicDocsTest extends TestCase
             ->assertSee('System Architecture &amp; Design', false)
             ->assertSee('Database Design')
             ->assertSee('Features &amp; Decisions', false)
-            ->assertSee('FAQ');
+            ->assertSee('FAQ')
+            ->assertSee('id="docsBackBtn"', false)
+            ->assertDontSee('>All guides</a>', false);
     }
 
     public function test_internal_docs_are_not_listed_or_reachable(): void

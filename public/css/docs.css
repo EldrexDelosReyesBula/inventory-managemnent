@@ -38,6 +38,14 @@ a { color: inherit; }
     min-height: 64px; padding: 10px clamp(16px, 4vw, 40px);
     background: var(--docs-card); border-bottom: 1px solid var(--docs-border);
 }
+.docs-header-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.docs-back-btn {
+    border: 1px solid var(--docs-border) !important;
+    background: var(--docs-card); color: var(--docs-fg) !important;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.docs-back-btn:hover { background: var(--docs-accent); color: var(--docs-primary) !important; }
+.docs-back-btn i { font-size: 12px; }
 .docs-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; min-width: 0; }
 .docs-brand-mark {
     width: 36px; height: 36px; flex: 0 0 36px; padding: 2px;
@@ -243,6 +251,8 @@ a { color: inherit; }
 }
 @media (max-width: 560px) {
     .docs-cards { grid-template-columns: 1fr; }
+    .docs-back-label { display: none; }
+    .docs-back-btn { padding: 0 10px; }
     .docs-brand-copy small { display: none; }
     .docs-nav-link { padding: 0 10px; font-size: 12px; }
     .docs-pager { flex-direction: column; }

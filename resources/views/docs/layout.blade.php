@@ -16,12 +16,18 @@
 <body class="docs-body">
 
 <header class="docs-header">
-    <a class="docs-brand" href="{{ route('docs.index') }}" aria-label="Stockroom documentation home">
-        <span class="docs-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="32" height="32"></span>
-        <span class="docs-brand-copy"><strong>Stockroom</strong><small>DOCUMENTATION</small></span>
-    </a>
+    <div class="docs-header-left">
+        <a class="docs-nav-link docs-back-btn" id="docsBackBtn"
+           href="{{ session('onepass_user') ? route('dashboard') : route('login') }}"
+           aria-label="Go back">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="docs-back-label">Back</span>
+        </a>
+        <a class="docs-brand" href="{{ route('docs.index') }}" aria-label="Stockroom documentation home">
+            <span class="docs-brand-mark"><img src="{{ asset('images/ics-logo.svg') }}" alt="" width="32" height="32"></span>
+            <span class="docs-brand-copy"><strong>Stockroom</strong><small>DOCUMENTATION</small></span>
+        </a>
+    </div>
     <nav class="docs-nav" aria-label="Documentation">
-        <a class="docs-nav-link {{ request()->routeIs('docs.index') ? 'is-active' : '' }}" href="{{ route('docs.index') }}">All guides</a>
         @if (session('onepass_user'))
             <a class="docs-nav-link docs-nav-cta" href="{{ route('dashboard') }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Open Stockroom</a>
         @else
@@ -39,6 +45,16 @@
     <p>Navotas Polytechnic College · Sign-in via ICS OnePass</p>
 </footer>
 
+<script>
+    // Back button: use browser history when there is somewhere to go back to;
+    // otherwise fall through to the anchor's login/dashboard href.
+    document.getElementById('docsBackBtn')?.addEventListener('click', function (event) {
+        if (window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+        }
+    });
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js" defer></script>
 @stack('scripts')
