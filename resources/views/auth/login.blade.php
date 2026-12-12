@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}?v=6.5.1">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/onepass-button.css') }}?v={{ filemtime(public_path('css/onepass-button.css')) }}">
 </head>
 <body class="login-page">
     <main class="login-layout">
@@ -47,10 +48,11 @@
                 @if (session('success'))
                     <div class="login-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ session('success') }}</span></div>
                 @endif
-                <a class="onepass-button" href="{{ route('onepass.redirect') }}" target="_top">
-                    <img class="onepass-logo" src="{{ asset('images/login/onepass-logo.png') }}" alt="" width="22" height="22">
-                    <span>Continue with OnePass</span>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                {{-- Official OnePass button (public/css/onepass-button.css). The href stays on the
+                     Laravel PKCE redirect route; the logo is the local copy of the official asset. --}}
+                <a class="onepass-btn onepass-btn--crimson" href="{{ route('onepass.redirect') }}" target="_top">
+                    <img src="{{ asset('images/login/onepass-logo.png') }}" alt="OnePass" width="20" height="20">
+                    <span>Sign in with OnePass</span>
                 </a>
                 <div class="login-divider"><span>Protected access</span></div>
                 <div class="login-trust"><span class="login-trust-dot"></span><span>Your campus identity is verified securely through ICS OnePass.</span></div>

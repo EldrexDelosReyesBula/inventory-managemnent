@@ -1,113 +1,115 @@
-# Inventory System — Warehouse & Stock Management
+# Stockroom — Inventory System
 
-A modern, fast, and responsive web-based inventory management system designed for store managers, warehouse staff, and business owners to track stock levels, monitor low stock alerts, manage product catalogs, and handle inbound/outbound stock operations reliably.
+A web-based inventory management system for store managers and warehouse staff:
+product catalog, suppliers, stock in/out with a full audit ledger, purchase
+orders, tiered low-stock alerts, barcode scanning, and reports — protected by
+campus **OnePass** single sign-on and backed by **Cloud Firestore**.
 
----
-
-## 🌟 Key Features
-
-- **📊 Dashboard & Live Analytics**: Real-time overview of total catalog items, daily stock-in movements, low-stock alerts, and dynamic monthly movement bar charts.
-- **🏷️ Product Catalog**: Full product listing with category filtering, instant SKU search, modal-based item registration, and live editing.
-- **🚚 Supplier Management**: Full vendor directory, supplier-specific email campaigns (individually delivered to protect recipient addresses), and interactive contact management.
-- **🏪 Supplier Locations**: Store/business address and owner contact details are stored with each supplier.
-- **📥 Stock In & 📤 Stock Out**:
-  - Inbound deliveries automatically increment stock counts and log audit records.
-  - Outbound dispatches strictly enforce available inventory limits with real-time validation to prevent negative stock balances.
-- **📷 Camera Barcode Scanning**: Scan product labels with a device camera, prefer the rear camera when available, and retain SKU entry and handheld scanner support as fallbacks.
-- **⚡ Purchase Orders**: Create custom-quantity orders for assigned suppliers; ordered stock is not counted until a delivery is recorded through Stock In.
-- **🧾 Auditable dispatches**: Record dispatch destination, order reference, and handling notes alongside each stock-out movement.
-- **🔔 Persistent Notifications & Alerts**: Stock movement and threshold-crossing notices are written atomically to Firestore, shown in the topbar, and can be marked read.
-- **📉 Tiered Restock Alerts**: Early warning at 2× the reorder point, low-stock at the reorder point, and a critical restock prompt at half the reorder point or below. Workspace preferences persist in Firestore across sessions.
-- **📍 Default Stock Location**: Configure the workspace's default receiving/storage location; product-specific aisle and bin locations can override it.
-- **📱 Responsive Layout**: Fixed desktop sidebar navigation with mobile-friendly drawer and touch-friendly controls.
+Full documentation: [`docs/`](docs/README.md) · [User guide](docs/user-guide.md) · [Operations](docs/operations.md)
 
 ---
 
-## 🛠️ Tech Stack
+## Key features
 
-- **Backend**: PHP 8.2+ · [Laravel 12](https://laravel.com)
-- **Database**: Firebase Cloud Firestore (products, suppliers, stock movements, purchase orders, settings, and notifications), accessed server-side through the authenticated REST API.
-- **Frontend**: Blade Templates · Vanilla CSS3 (Design Tokens) · Modular ES6+ JavaScript
-- **Asset Pipeline**: [Vite](https://vite.dev)
-- **Testing**: PHPUnit 11 (Feature & Unit suites)
+- **Dashboard & analytics** — catalog totals, today's movements, last-7-days activity, monthly stock-in/out chart, stock health.
+- **Product catalog** — categories, SKU search, auto-generated SKU when blank, supplier assignment, warehouse location, custom or shared reorder points.
+- **Stock in / stock out** — atomic Firestore updates with audit movements; stock-out can never drive quantity negative; dispatch destination, reference, and notes are recorded.
+- **Barcode scanning** — device camera (rear camera preferred), handheld-scanner and manual-SKU fallbacks. Camera requires HTTPS (or localhost).
+- **Suppliers** — directory with business address and owner contacts, plus email campaigns sent **individually per recipient** (addresses never exposed to other suppliers), capped at 100 per campaign.
+- **Purchase orders** — custom-quantity orders against a product's assigned supplier; stock only changes when the delivery is received via Stock In (partial receipts supported).
+- **Tiered alerts** — early warning at 2× reorder point, low stock at the reorder point, critical at ½ or below. Persisted Firestore notifications in the topbar, marked read workspace-wide.
+- **Optional OnePass integrations** — in-app OnePass notifications, Admin Dashboard analytics/health/CardShell push, signed webhooks (app/user/token revocation), Tool Operator detection, and AdminShell embedding. All fail-safe: inventory work never blocks on OnePass.
+- **Responsive** — desktop sidebar workspace with a mobile drawer/bottom-navigation layout.
 
----
+## Tech stack
 
-## 🚀 Quick Start Guide
+| Layer | Technology |
+|---|---|
+| Backend | PHP ≥ 8.2 (Docker image: PHP 8.3), Laravel 12 |
+| Data store | Cloud Firestore (Native mode) via server-side REST + service account (`app/Services/FirestoreStore.php`) |
+| Identity | OnePass OAuth 2.0 authorization code + PKCE (`openid profile email`) |
+| Frontend | Blade templates, vanilla CSS/JS design system in `public/css` + `public/js`, Vite build for `resources/` assets |
+| Testing | PHPUnit 11 (`php artisan test`) |
+| Production hosting | Render (Docker + Blueprint, `render.yaml`) — see also the Vercel alternative in `docs/` |
 
-### 1. Prerequisites
-Ensure you have the following installed on your machine:
-- PHP 8.2 or higher
-- Composer 2.x
-- Node.js (v24+) & npm
+> Eloquent models (`app/Models`) are view-friendly objects hydrated from
+> Firestore documents; they are **not** persisted through SQL. The SQL
+> migrations under `database/migrations` are legacy/test scaffolding only.
 
-### 2. Installation Steps
+## Quick start
 
-1. **Clone the repository and enter the directory**:
-   ```bash
-   git clone <repository-url>
-   cd inventory-system
-   ```
+Prerequisites: PHP 8.2+, Composer 2, Node.js 24 + npm, and access to a
+Firebase project (Firestore Native mode + a service-account JSON key).
 
-2. **Install PHP and Node dependencies**:
-   ```bash
-   composer install
-   npm install
-   ```
+```bash
+git clone <repository-url> && cd inventory-system
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+npm run build
+php artisan serve        # http://127.0.0.1:8000
+```
 
-3. **Configure Environment File**:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+Then configure OnePass and Firestore:
 
-4. **Configure OnePass and Firestore**:
-   Add the OnePass client settings and Firebase project ID/service-account path to `.env`. Set `APP_URL` to the app origin and register its `/auth/onepass/callback` URL in OnePass. See [OnePass and Firestore setup](docs/firebase-onepass-setup.md).
+1. Put the Firebase service-account JSON at `storage/app/firebase/service-account.json`
+   (git-ignored; never commit it) and set `FIREBASE_PROJECT_ID` / `FIREBASE_CREDENTIALS`.
+2. Set `ONEPASS_CLIENT_ID` / `ONEPASS_CLIENT_SECRET`, set `APP_URL` to your origin, and register
+   `{APP_URL}/auth/onepass/callback` in the OnePass Developer Console.
+3. Deploy the deny-all client rules: `firebase deploy --only firestore:rules`.
 
-5. **Build Frontend Assets**:
-   ```bash
-   npm run build
-   ```
+Step-by-step: [OnePass & Firestore setup](docs/firebase-onepass-setup.md) ·
+local machine notes (incl. XAMPP/Windows): [Development](docs/development.md)
 
-6. **Start the Development Server**:
-   ```bash
-   php artisan serve
-   ```
-   Open your browser and navigate to: **`http://127.0.0.1:8000`**
+## Configuration at a glance
 
----
+The complete, annotated list is [`.env.example`](.env.example); production
+guidance is in [Operations](docs/operations.md). The variables you must set
+before the app works at all:
 
-## 🧪 Automated Testing
+| Variable | Purpose |
+|---|---|
+| `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false` | Laravel core; `APP_URL` must be the public HTTPS origin |
+| `ONEPASS_CLIENT_ID`, `ONEPASS_CLIENT_SECRET`, `ONEPASS_REDIRECT_URI` | OnePass sign-in |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS` | Firestore server access |
+| `SESSION_DRIVER=cookie`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true` | Production sessions (Render blueprint sets these) |
+| `MAIL_*` | Required only for supplier email campaigns |
 
-The project includes automated feature and unit test coverage verifying catalog integrity, stock adjustments, negative balance protection, and supplier management.
+## Testing
 
-Run the test suite:
 ```bash
 php artisan test
 ```
 
----
+The suite currently contains legacy tests written for the pre-Firestore SQL
+implementation that have not yet been retired; run the suite and see
+"Known issues" in [Operations](docs/operations.md#known-issues) before
+treating it as a green gate. New Firestore/OnePass behavior is covered by
+dedicated feature/unit tests (stock movements, alerts, webhooks, analytics,
+operator service).
 
-## 📚 Project Documentation
+## Deployment
 
-Detailed guides and architecture references are available in the [`docs/`](docs/) directory:
+- **Render (primary):** push the repo, create a Blueprint from `render.yaml`,
+  add the OnePass secrets and the Firebase secret file, register the callback
+  URL. Full runbook: [docs/deployment-render.md](docs/deployment-render.md).
+- **Vercel (alternative):** serverless entry at `api/index.php`; Firestore-based
+  env (no SQL database). See [docs/deployment-vercel.md](docs/deployment-vercel.md) —
+  note the scheduler limitation documented there.
 
-- [Render Deployment](docs/deployment-render.md): Docker and Blueprint setup, production secrets, and OnePass callback registration.
+## Documentation
 
-- 📖 **[Beginner Study Guide](docs/beginner-guide.md)**: Taglish walkthrough explaining file-by-file purposes, when each file is called, and how MVC functions.
-- 🗄️ **[Database Design & ERD](docs/database.md)**: Full relational SQL design, Mermaid ERD diagram, table structures, and sample queries.
-- 🔄 **[System Data Flows](docs/data-flow.md)**: Visual sequence diagrams illustrating the lifecycle of Stock In, Stock Out, Supplier Reordering, and Notifications.
-- 🏛️ **[Application Architecture](docs/architecture.md)**: Directory map and controller responsibilities.
+| Document | For |
+|---|---|
+| [docs/README.md](docs/README.md) | Documentation hub and audience map |
+| [User guide](docs/user-guide.md) | Day-to-day operators |
+| [Architecture](docs/architecture.md) · [Database](docs/database.md) · [Data flow](docs/data-flow.md) | Developers / students |
+| [API reference](docs/api-reference.md) | Integrators |
+| [OnePass & Firestore setup](docs/firebase-onepass-setup.md) · [OnePass deep integration](docs/onepass-integration.md) | Identity/integration admins |
+| [Operations](docs/operations.md) · [Security](docs/security.md) | Production administrators |
+| [Development](docs/development.md) · [Beginner guide](docs/beginner-guide.md) | Contributors / new students |
 
----
+## License
 
-## ⚙️ Configuration & Server Notes
-
-- **Permission Notice**: When running server control tools or modifying core server `.ini` configuration files on your operating system, always launch the control application with **Administrator / Elevated Privileges** ("Run as administrator" on Windows or `sudo` on Linux) to prevent permission errors when saving settings.
-- **Firebase Credentials**: Keep the Firebase service-account JSON in `storage/app/firebase/`; the key file is excluded from Git. Never expose OnePass or Firebase secrets to the browser.
-
----
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE).

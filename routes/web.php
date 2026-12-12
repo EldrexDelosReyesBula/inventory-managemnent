@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\OnePassAuthController;
 use App\Http\Controllers\OnePassWebhookController;
+use App\Http\Controllers\PublicDocsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 | best practices.
 |
 */
+
+// Public documentation (member-facing guides only; no sign-in required).
+Route::get('/docs', [PublicDocsController::class, 'index'])->name('docs.index');
+Route::get('/docs/{slug}', [PublicDocsController::class, 'show'])->name('docs.show')->where('slug', '[a-z0-9-]+');
 
 Route::get('/login', [OnePassAuthController::class, 'login'])->name('login');
 Route::get('/auth/onepass', [OnePassAuthController::class, 'redirect'])->name('onepass.redirect');

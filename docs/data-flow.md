@@ -1,148 +1,206 @@
-# System Data Flow & Logic Processes (Daloy ng Datos)
+# System Data Flow
 
-Ang dokumentong ito ay nagpapaliwanag sa sunod-sunod na daloy ng impormasyon (logic workflow) sa buong Inventory System. Gumagamit ito ng visual Mermaid diagrams at simpleng Taglish para madaling masundan ng mga nagsisimula pa lamang mag-aral ng web development.
+How information moves through Stockroom. Companion docs:
+[Architecture](architecture.md) · [Database](database.md) · [API reference](api-reference.md)
 
----
-
-## 1. Pangkalahatang Request Lifecycle (Web & API Flow)
-
-Paano naglalakbay ang isang request mula sa browser ng user hanggang sa makabalik ang sagot:
+## 1. General request lifecycle
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as User (Browser)
+    actor User as Staff browser
     participant Route as routes/web.php
-    participant FormReq as Form Request (Validation)
-    participant Controller as Controller (Business Logic)
-    participant DB as Firebase Firestore REST
-    participant View as Blade Template / JSON
-
-    User->>Route: Nag-submit ng form o nag-click ng link (HTTP GET/POST/PUT/DELETE)
-    Route->>FormReq: I-check kung valid ang inputs (hal. unique SKU, valid email)
-    alt Validation Failed (May Mali sa Input)
-        FormReq-->>User: Ibalik agad sa form na may red error alert banners
-    else Validation Passed (Lahat Tama)
-        FormReq->>Controller: Ipasa ang malinis at ligtas na validated data
-        Controller->>DB: Magbasa o mag-save sa Firestore gamit ang server-side service account
-        DB-->>Controller: Matagumpay na naitala ang record
-        Controller-->>View: I-render ang updated view kasama ang success flash message
-        View-->>User: Makikita ng user ang bagong data at auto-hiding toast alert!
+    participant MW as onepass.auth middleware
+    participant FR as Form Request
+    participant C as Controller
+    participant DB as FirestoreStore → Firestore REST
+    alt Protected route, no valid session
+        MW-->>User: 302 → /login (intended URL stored)
+    else Authenticated
+        User->>Route: GET/POST/PUT/DELETE + session cookie
+        Route->>FR: validate (where a Form Request applies)
+        alt Validation failed
+            FR-->>User: redirect back, input + errors
+        else Valid
+            FR->>C: validated data
+            C->>DB: read / write (service account)
+            DB-->>C: documents / commit result
+            C-->>User: Blade page (GET) or 302 + flash (writes); JSON for lookup/notification endpoints
+        end
     end
 ```
 
----
-
-## 2. Stock In Flow (Papasok na Stock mula sa Supplier)
-
-Kapag may dumating na bagong delivery o package mula sa supplier:
-
-```mermaid
-flowchart TD
-    Start([User nag-submit ng Stock In form]) --> SkuCheck{Umiiral ba ang SKU?}
-    SkuCheck -- Wala / Invalid --> Error404[I-abort: 404 Product Not Found]
-    SkuCheck -- Mayroon --> ValQty{Positive number ba ang quantity?}
-    ValQty -- Hindi (<= 0) --> ValError[Ibalik na may validation error]
-    ValQty -- Oo (> 0) --> TxStart[Simulan ang Firestore atomic commit]
-
-    TxStart --> Incr[Dagdagan ang Product quantity sa Firestore]
-    Incr --> CreateLog[Gumawa ng stock_movements record type='in']
-    CreateLog --> CreateNotification[Gumawa ng notification record sa Firestore]
-    CreateNotification --> Commit[I-commit ang product update, movement, at notification nang sabay]
-    Commit --> SuccessFlash[Gumawa ng Success Alert: '+X pcs for item']
-    SuccessFlash --> Redirect[I-redirect pabalik sa Stock tab]
-```
-
----
-
-## 3. Stock Out Flow (Pag-dispatch ng Stock na may Safety Check)
-
-Kapag naglabas ng items para sa delivery, sales order, o bawas sa bodega:
-
-```mermaid
-flowchart TD
-    Start([User nag-submit ng Stock Out form]) --> FindProd[Hanapin ang produkto gamit ang SKU]
-    FindProd --> StockCheck{Sapat ba ang stock?<br/>Available >= Requested?}
-    StockCheck -- Hindi Sapat (Insufficient) --> InsufficientAlert[Ibalik na may Error Alert:<br/>'Kulang ang stock para sa item!']
-    StockCheck -- Sapat (May supply pa) --> TxBegin[Simulan ang Firestore atomic commit]
-    TxBegin --> Decr[Bawasan ang Product quantity sa Firestore]
-    Decr --> LogOut[Magtala ng StockMovement type='out' at dispatch details]
-    LogOut --> SaveNotification[Gumawa ng persistent movement o threshold notification]
-    SaveNotification --> TxDone[I-commit ang product update, movement, notification, at PO update nang sabay]
-    TxDone --> ThresholdCheck{May bagong threshold ba na naabot?}
-    ThresholdCheck -- Kritikal --> CriticalNotice[Magpakita ng restock modal at magpadala ng critical alert]
-    ThresholdCheck -- Low o early warning --> ThresholdNotice[Mag-update ng notification feed at magpadala ng OnePass alert kung naka-enable]
-    ThresholdCheck -- Wala --> MovementNotice[Magpadala ng ordinaryong movement notice kung naka-enable]
-    CriticalNotice --> FlashOut[Ipakita ang success alert]
-    ThresholdNotice --> FlashOut
-    MovementNotice --> FlashOut
-    FlashOut --> Done([Matagumpay na natapos])
-```
-
----
-
-## 4. Purchase Order Flow (Custom Quantity, Walang Stock Inflation)
-
-Kapag low-stock ang item, maaaring gumawa ang operator ng purchase order na may custom quantity:
-
-```mermaid
-flowchart TD
-    A[Low Stock Item natukoy sa Firestore] --> B[Pinindot ang Create order]
-    B --> C[Pumili ng custom quantity at notes]
-    C --> D{May naka-link bang Official Supplier?}
-    D -- Wala --> E[Ibalik ang validation error]
-    D -- May Supplier --> F[Gumawa ng purchase_orders document]
-    F --> G[Panatilihin ang kasalukuyang on-hand quantity]
-    G --> H[Pag dumating ang delivery, i-record ito sa Stock In]
-    H --> I[Atomically i-update ang product at gumawa ng stock movement]
-```
-
----
-
-## 5. Supplier Management Flow (Add, Edit, Delete)
-
-```mermaid
-flowchart TD
-    A[User pinindot ang 'Add Supplier'] --> B[Lilitaw ang Add Supplier Modal]
-    B --> C[I-type ang business contacts, store address, owner contacts, at supplied items]
-    C --> D[I-submit ang form sa POST /suppliers]
-    D --> E{Validation Check:<br/>Unique ba ang name? Valid email?}
-    E -- May duplicate o kulang --> F[Ibalik ang error banner sa screen]
-    E -- Lahat tama --> G[Supplier document na-save sa Firestore]
-    G --> H[Ipakita ang success banner at i-close ang modal]
-    H --> I[Naka-display na ang bagong supplier sa live table]
-    I --> J[Pwedeng piliin bilang official supplier sa Add/Edit Product!]
-```
-
----
-
-## 6. Firestore Notifications Flow
-
-Ang mga stock movement at threshold-crossing notification ay isinusulat sa `notifications` collection sa parehong atomic commit ng stock movement. Ang kasalukuyang live stock warnings ay kinukuwenta mula sa shared product data; ang historical event notifications at read timestamps ay nananatili sa Firestore.
+## 2. OnePass sign-in sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Browser as Browser (topbar.js)
-    participant API as /api/notifications
-    participant DB as Firebase Firestore
+    actor U as User
+    participant L as Stockroom login page
+    participant C as OnePassAuthController
+    participant OP as OnePass
+    U->>L: Click “Sign in with OnePass” (.onepass-btn)
+    L->>C: GET /auth/onepass
+    C->>C: generate PKCE verifier/challenge (S256) + state; store in session
+    C-->>U: 302 → {ONEPASS_BASE_URL}/oauth/authorize?client_id&redirect_uri&scope&state&code_challenge
+    U->>OP: authenticate + consent
+    OP-->>U: 302 → {APP_URL}/auth/onepass/callback?code&state
+    U->>C: GET callback
+    C->>C: verify state (hash_equals), pull verifier
+    C->>OP: POST /oauth/token (code + code_verifier + client_secret, server-side)
+    OP-->>C: access token
+    C->>OP: GET /oauth/userinfo (Bearer)
+    OP-->>C: { sub, name, email, picture }
+    C->>C: regenerate session; store onepass_user + admin_* + server-only access token; clear any revocation
+    C-->>U: 302 → intended URL or /dashboard
+```
 
-    Browser->>API: GET request tuwing 60 segundo (Background Polling)
-    API->>DB: Basahin ang system settings, products, at notifications
-    API->>API: Gumawa ng early (2x), low (1x), at critical (1/2x) alerts
-    API->>DB: Kunin ang legacy stock movements na wala pang notification record
-    DB-->>API: Ibalik ang active alerts at persisted notification history
-    API-->>Browser: JSON payload { count, unread, notifications: [...] }
-    Browser->>Browser: I-update ang pulang badge sa notification bell
-    alt Kapag pinindot ng user ang Bell
-        Browser->>Browser: I-render ang Firestore-backed list sa panel
-        Browser->>API: POST /api/notifications/{id}/read
-        API->>DB: I-save ang read_at timestamp sa notification document
+Failures at any step return to `/login` with a generic error (details are
+logged server-side only). The button's `href` is always the Laravel route
+above — never a hand-built authorize URL — so PKCE/state handling cannot be
+bypassed from the markup.
+
+## 3. Stock In (receiving, incl. purchase-order receipts)
+
+```mermaid
+flowchart TD
+    A[Submit Stock In: SKU, qty, notes, optional PO] --> B{SKU exists?}
+    B -- No --> B1[Back with “No product matches that SKU”]
+    B -- Yes --> C{PO linked?}
+    C -- Yes --> D{PO belongs to this product<br/>and received + qty ≤ ordered?}
+    D -- No --> D1[Validation error]
+    D -- Yes --> E[Atomic commit: qty += qty<br/>movement type=in<br/>PO received_quantity/status<br/>notification]
+    C -- No --> E
+    E --> F{RequestException?}
+    F -- Yes --> F1[Back with “could not be saved” + report]
+    F -- No --> G[Success flash<br/>+ OnePass stock-received notice if enabled]
+```
+
+## 4. Stock Out (dispatch with safety + threshold crossing)
+
+```mermaid
+flowchart TD
+    A[Submit Stock Out: SKU, qty, dispatch_to, reference, notes] --> B{SKU exists?}
+    B -- No --> B1[Back with error]
+    B -- Yes --> C{On hand ≥ requested?}
+    C -- No --> C1[Back: “Insufficient stock… Available: N” — quantity unchanged]
+    C -- Yes --> D{Which boundary did this cross?}
+    D -- ≤ critical → previously above --> D1[critical_stock notification<br/>OnePass urgent alert]
+    D -- ≤ reorder point --> D2[low_stock notification<br/>OnePass high alert]
+    D -- ≤ 2× reorder point --> D3[approaching_low_stock notification<br/>OnePass low alert]
+    D -- None --> D4[stock_out notification<br/>OnePass normal notice]
+    D1 --> E[Atomic commit: qty −= qty, movement with<br/>dispatch details, notification]
+    D2 --> E
+    D3 --> E
+    D4 --> E
+    E --> F[Success flash → Stock tab]
+```
+
+Thresholds are computed from the *effective* reorder point (custom per
+product, else workspace default); critical = `max(1, intdiv(reorder, 2))`.
+Only the **crossing** movement emits the escalated OnePass alert — staying
+below a threshold does not re-alert on every dispatch.
+
+## 5. Purchase order flow
+
+```mermaid
+flowchart TD
+    A[Low-stock item → Create order] --> B[Custom quantity + notes<br/>POST /stock/{product}/reorder]
+    B --> C{Product has assigned supplier?}
+    C -- No --> C1[Validation error: assign a supplier first]
+    C -- Yes --> D[Create purchase_orders doc<br/>status=pending, received_quantity=0]
+    D --> E[On-hand quantity UNCHANGED]
+    E --> F[Delivery arrives → Stock In with purchase_order_id]
+    F --> G{Full quantity received?}
+    G -- Yes --> H[status=received]
+    G -- Partial --> I[status=partial, remainder still open]
+```
+
+## 6. Supplier management & email campaigns
+
+```mermaid
+flowchart TD
+    A[Add/Edit supplier modal] --> B[POST/PUT /suppliers{/:id}]
+    B --> C{Name unique? email/phone/items valid?}
+    C -- No --> C1[Back with errors]
+    C -- Yes --> D[Supplier document saved]
+    D --> E[Live table updated]
+    F[Email composer: recipients, subject, body] --> G{ ≤100 recipients<br/>and a real mailer configured?}
+    G -- No --> G1[Refused with explanation<br/>no silent log/array fallback]
+    G -- Yes --> H[One individual message per supplier<br/>no Cc/Bcc — addresses stay private]
+    H --> I[Sent/failed counts reported; failures logged]
+```
+
+## 7. Notifications feed (polling)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser topbar.js
+    participant API as GET /api/notifications
+    participant DB as Firestore
+    B->>API: poll every 60 s (authenticated session required)
+    API->>DB: settings/system, all products, all notifications, all movements (legacy fill-in)
+    API->>API: recompute live alerts (critical ≤ low ≤ approaching, deduped vs stored at same qty/threshold)
+    API-->>B: { count, unread, notifications[≤20] } (icon/colour/page allowlisted)
+    B->>B: update bell badge + panel
+    B->>API: POST /api/notifications/{id}/read
+    API->>DB: set read_at (workspace-wide) → { id, read: true }
+```
+
+## 8. Workspace settings flow
+
+```mermaid
+flowchart LR
+    A[Settings tab: currency, low-stock threshold,<br/>default location, display name/email] --> B{POST /settings}
+    B --> C[Save currency/threshold/location<br/>to settings/system]
+    B --> D[Display name/email → session only]
+    C --> E[Products without custom reorder<br/>follow the new threshold immediately]
+    C --> F[Blank product location on<br/>create/update → default_location]
+```
+
+## 9. OnePass webhook flow (revocation)
+
+```mermaid
+sequenceDiagram
+    participant OP as OnePass
+    participant W as POST /webhooks/onepass
+    participant G as OnePassAccessGuard (cache)
+    participant M as EnsureOnePassAuthenticated
+    OP->>W: event + X-OnePass-Signature: t=…,v1=HMAC_SHA256(“{t}.{body}”, client_secret)
+    W->>W: verify format, |now−t| ≤ 300 s, hash_equals signature
+    alt Invalid / expired / unconfigured
+        W-->>OP: 400 / 401 / 503 (no state change)
+    else Valid revocation event
+        W->>G: revokeUser(identifiers from sub/user_id/student_id/member_number)
+        W-->>OP: 200 { status: received }
+        Note over M: next request → session invalidated → /login with revocation message
+        Note over OP: fresh sign-in clears the revocation (re-consent)
     end
 ```
 
-## 7. Workspace Settings Flow
+Events: `app.revoked`, `user.deleted`, `token.revoked`, and
+`user.status_changed` to a non-active status (clearing on `active`).
 
-Ang currency at default low-stock threshold ay naka-save sa iisang `settings/system` Firestore document. Ang mga product na gumagamit ng default threshold ay sumusunod sa shared value; ang mga produktong may naka-enable na custom reorder point ay nagpapanatili ng sariling threshold. Ang display name at email ay session-only presentation details.
+## 10. Scheduled OnePass analytics/health push
 
-Sa default threshold na 10, ang stock alerts ay nagsisimula sa 20 (early warning), 10 (low stock), at 5 o mas mababa (critical restock). Ang critical state ay lumalabas sa dashboard at sa restock modal, at lumilikha ng OnePass alert kapag may stock-out na tumawid sa critical boundary at naka-enable ang integration.
+```mermaid
+flowchart LR
+    Cron[Host cron: schedule:run<br/>every minute] --> S{ONEPASS_ANALYTICS_ENABLED<br/>and token configured?}
+    S -- No --> X[Skipped]
+    S -- Yes --> C[php artisan onepass:push-analytics --health<br/>every 15 min via routes/console.php]
+    C --> M[Aggregate metrics from Firestore<br/>counts only — no names/SKUs/PII, ≤25 metrics]
+    C --> H[Health: real Firestore list + latency]
+    C -->|optional --register-card| R[Register CardShell card<br/>inventory-overview, pending approval]
+    M --> OP[OnePass Admin Dashboard]
+    H --> OP
+    R --> OP
+```
+
+## 11. Tool Operator detection
+
+On pages rendering the topbar, if the session holds a OnePass access token,
+`AppServiceProvider` asks `OnePassOperatorService` for
+`GET /api/v1/operator-access` permissions (cached `ONEPASS_OPERATOR_CACHE_SECONDS`,
+default 30 s — never session-long). Results render in the profile panel as
+detection only; permission *enforcement* lives in OnePass. No token → no
+outbound call, empty list.

@@ -1,51 +1,103 @@
-# Deploying to Vercel
+# Deployment — Vercel (alternative)
 
-## Project setup
+Vercel is a secondary target. The repo's `vercel.json` routes all requests
+to the Laravel PHP function at `api/index.php` (`vercel-php@0.9.0`, 30 s
+max duration), builds Vite assets, and serves `public/` as static output.
+`api/index.php` bootstraps Laravel storage under the system temp directory
+because the function filesystem is ephemeral/read-only outside `/tmp`.
 
-Import the repository into Vercel and keep the project root at the repository root. The repository's `vercel.json` builds the Vite assets and routes requests through the Laravel PHP function.
+> **Data note:** production inventory data is in **Cloud Firestore** on
+> every target. There is **no SQL database to provision and no migration
+> to run** for Vercel (older versions of this document described MySQL —
+> that is obsolete). SQLite in `.env` is legacy/test scaffolding only.
 
-Set these environment variables in the Vercel project for every deployment environment:
+## Environment variables
+
+Set these in Vercel → Project → Settings → Environment Variables (all
+environments that will serve traffic), then redeploy:
 
 | Variable | Value |
-| --- | --- |
+|---|---|
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
-| `APP_KEY` | Generate locally with `php artisan key:generate --show` and add the resulting key as a Vercel secret. |
-| `APP_URL` | The deployed Vercel URL, including `https://`. |
-| `DB_CONNECTION` | `mysql` |
-| `DB_HOST` | Hostname of a production MySQL-compatible database. |
-| `DB_PORT` | Database port, usually `3306`. |
-| `DB_DATABASE` | Production database name. |
-| `DB_USERNAME` | Database username. |
-| `DB_PASSWORD` | Database password. Store this as a secret. |
-| `SESSION_DRIVER` | `database` |
-| `CACHE_STORE` | `database` |
+| `APP_KEY` | Generate with `php artisan key:generate --show` locally; add as a secret. Keep stable — changing it invalidates cookie sessions |
+| `APP_URL` | The deployed Vercel URL with `https://` (custom domain if attached) |
+| `APP_TIMEZONE` | `Asia/Manila` |
 | `LOG_CHANNEL` | `stderr` |
+| `SESSION_DRIVER` | `cookie` (required — file/database sessions do not survive serverless) |
+| `SESSION_ENCRYPT` | `true` |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `SESSION_SAME_SITE` | `lax` |
+| `CACHE_STORE` | `database`/`redis` if you need persistent revocation caches; `array` forgets revocations between invocations (see limitations) |
+| `FIREBASE_PROJECT_ID` | `ics-inventory-2be91` |
+| `FIREBASE_DATABASE` | `(default)` |
+| `FIREBASE_CREDENTIALS` | The service-account **JSON content** as a secret env value (Vercel has no secret files; the path form only works where the file exists) |
+| `ONEPASS_BASE_URL` | `https://onepass-gdbe.onrender.com` |
+| `ONEPASS_CLIENT_ID`, `ONEPASS_CLIENT_SECRET` | From the Developer Console |
+| `ONEPASS_REDIRECT_URI` | `{APP_URL}/auth/onepass/callback` — register the identical value in OnePass |
+| `ONEPASS_SCOPES` | `openid profile email` |
+| `MAIL_*` / provider keys | Only if supplier email is used |
 
-The checked-in SQLite configuration is for local development and must not be used for production inventory data. Vercel function storage is temporary; the application database must be an external persistent database reachable from Vercel. Configure a MySQL-compatible provider and allow inbound connections from Vercel as required by that provider.
-
-Run the migrations against the production database before serving traffic:
-
-```powershell
-$env:DB_CONNECTION = 'mysql'
-$env:DB_HOST = '...'
-$env:DB_PORT = '3306'
-$env:DB_DATABASE = '...'
-$env:DB_USERNAME = '...'
-$env:DB_PASSWORD = '...'
-php artisan migrate --force
-```
-
-Use the production database credentials in the shell environment before running the migration command; do not commit them. The migration set includes Laravel's database session and cache tables.
+Register `{APP_URL}/auth/onepass/callback` (and `{APP_URL}/webhooks/onepass`
+for revocations) in the OnePass Developer Console after the production
+domain is known. See [setup guide](firebase-onepass-setup.md).
 
 ## Deploy
 
-Push the deployment branch to the connected Git repository, or deploy with the Vercel CLI:
+Push the branch connected to Vercel, or deploy with the CLI:
 
 ```powershell
 npm install --global vercel
 vercel login
-vercel
+vercel --prod
 ```
 
-Vercel's PHP runtime is `vercel-php@0.9.0` (PHP 8.5). Confirm the deployment build succeeds and test the dashboard, product listing, and a database-backed write before directing users to the deployment.
+The build command (`npm run build`) must succeed and the function must boot
+with temp-dir storage. Then run the smoke checklist in
+[deployment-render](deployment-render.md#post-deploy-smoke-checklist)
+(sign-in is the critical one — it exercises cookies, PKCE, and Firestore).
+
+## Limitations vs. the Render deployment
+
+### Scheduler limitation
+
+`onepass:push-analytics` is scheduled via Laravel's scheduler, which needs
+a per-minute `schedule:run` process. **Serverless functions cannot run it.**
+Options:
+
+1. Skip scheduled analytics on Vercel (manual pushes need a host with CLI
+   access — effectively unavailable), or
+2. Add a Vercel Cron job hitting a **new admin-only HTTPS trigger
+   endpoint** that invokes the command (a route you must add + protect with
+   a shared secret; it does not exist today), or
+3. Run the scheduler on a tiny external cron service against a long-lived
+   host — at which point Render is simpler.
+
+Until route (2) exists, treat analytics/CardShell scheduled pushes as
+**Render-only**. Notifications, sign-in, webhooks, and all inventory
+features work identically on Vercel.
+
+### Cache persistence
+
+With `CACHE_STORE=array`/`file`, revocation entries and operator caches
+live only within a warm function instance and vanish on cold starts.
+Webhook revocations will still be *received* (200) but may not stick.
+Use a shared store (`database` needs a real SQL DB; `redis` via
+`REDIS_URL` is the practical choice) if revocations must be durable —
+otherwise prefer the Render deployment.
+
+### Other constraints
+
+- 30 s function limit: Firestore list-heavy pages are fine at current
+  scale, but very large catalogs/ledgers will eventually time out —
+  see [scaling notes](operations.md#scaling-notes).
+- `storage:link`/uploads are not used by this app; nothing user-uploaded
+  is stored locally, so ephemeral storage is acceptable beyond Laravel's
+  own cache/views bootstrap (handled in `api/index.php`).
+- Camera barcode scanning works (Vercel URLs are HTTPS).
+
+## Recommendation
+
+Use **Render** for production (scheduler, persistent cache options, logs,
+Blueprint-managed secrets). Use Vercel only if your team standardizes on it
+and accepts the scheduler/cache limitations above.

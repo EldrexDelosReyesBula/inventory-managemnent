@@ -17,8 +17,8 @@ Ang proyektong ito ay sumusunod sa **MVC (Model - View - Controller)** pattern. 
    - Siya ang nagpapasya kung anong data ang kukunin, anong validation ang gagawin, at kung paano ito i-compute.
 
 3. **Model (`app/Models/`) — Ang Tagapamahala ng Bodega (Database)**:
-   - Kumakatawan sa mga SQL tables (`products`, `suppliers`, `stock_movements`).
-   - Sa pamamagitan ng Eloquent ORM, madali tayong makakapag-save, update, at delete sa database nang hindi nagsusulat ng kumplikadong raw SQL string.
+   - Kumakatawan sa mga Firestore collections (`products`, `suppliers`, `stock_movements`) — hindi SQL tables sa production.
+   - Ang tunay na paglikha/pag-update/pagbura ay ginagawa ng `FirestoreStore` service sa pamamagitan ng Firestore REST API; ang Eloquent models ay view-friendly objects na hinuhubog mula sa Firestore documents. Tingnan ang [Database Design](database.md).
 
 4. **View (`resources/views/`) — Ang Pinggan na Ihahain (User Interface)**:
    - Ang nakikita ng user sa browser.
@@ -39,10 +39,12 @@ Ang proyektong ito ay sumusunod sa **MVC (Model - View - Controller)** pattern. 
 | `ReportController.php` | Analytics renderer. Ipinapakita ang buwanang takbo ng stock movements at category share. | Kapag binuksan ang Reports tab (`/reports`). |
 | `SettingController.php` | Preferences manager. Iniimbak ang shared currency at low-stock threshold sa Firestore; ang display name at email ay para sa kasalukuyang session. | Kapag nagpalit ng settings sa Settings tab (`POST /settings`). |
 | `NotificationController.php` | Notification feed para sa early-warning, low-stock, critical-restock alerts, at recent transactions. | Tinatawag ng JavaScript (`fetch('/api/notifications')`) sa background tuwing 60 segundo. |
+| `OnePassAuthController.php` | OnePass sign-in (OAuth + PKCE), callback, at logout. | Pag-click ng “Sign in with OnePass” button at pagbalik ng OnePass (`/auth/onepass/callback`). |
+| `OnePassWebhookController.php` | Tumatanggap ng signed OnePass revocation events (app/user/token revoked). | Kapag nagpadala ang OnePass ng webhook sa `POST /webhooks/onepass`. |
 
 ### B. Mga Eloquent Models (`app/Models/`)
 
-| File Name | Talahanayan (SQL Table) | Paliwanag (Taglish Description) |
+| File Name | Firestore Collection | Paliwanag (Taglish Description) |
 |---|---|---|
 | `Product.php` | `products` | Naglalaman ng pangalan, SKU, category, presyo, at dami ng produkto. May relationship na `belongsTo(Supplier::class)` para malaman kung sino ang official supplier kapag nag-reorder! |
 | `Supplier.php` | `suppliers` | Naglalaman ng vendor contacts, store address, owner contact, at mga items na kanilang ibinibenta. May relationship na `hasMany(Product::class)`. |
@@ -88,7 +90,7 @@ Karaniwang pinoprotektahan ng Operating System security (tulad ng Windows UAC o 
    ```bash
    php artisan test
    ```
-   *Dapat makita mo ang `PASS` sa lahat ng 26 tests.*
+   *Tandaan: may ilang legacy tests (mula sa dating SQL implementation) na kasalukuyang bumabagsak — tingnan ang "Known issues" sa [Operations](operations.md#known-issues) para sa detalye. Ang mga bagong Firestore/OnePass tests ay pumapasa.*
 
 3. **Patakbuhin ang Local Development Server**:
    ```bash
