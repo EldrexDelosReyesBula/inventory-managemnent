@@ -5,15 +5,24 @@
  * All sub-modules are in ./modules/.
  */
 
-import { showPage, updateNavActiveStates, inventorySubPages } from './modules/navigation.js';
-import { openSidebar, closeSidebar, toggleSideInventory } from './modules/sidebar.js';
-import { initGlobalListeners } from './modules/events.js';
-import { openEditProductModal, closeEditProductModal, openEditCategoryModal, closeEditCategoryModal, filterProductsTable, initProductManager } from './modules/product-manager.js';
-import { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, openEmailSuppliersModal, closeEmailSuppliersModal, openReorderModal, closeReorderModal, openStockInModal, closeStockInModal, closeCriticalStockModal, initSupplierManager } from './modules/supplier-manager.js';
-import { initTopbar, toggleNotifPanel, closeNotifPanel, toggleProfilePanel, closeProfilePanel } from './modules/topbar.js';
-import { initGlobalSearch } from './modules/global-search.js';
-import { initNotificationsPage, loadNotificationsPage } from './modules/notifications-page.js';
-import { initAnalyticsPeriods } from './modules/analytics-periods.js';
+// Modules are imported dynamically with the same ?v= cache-bust token as
+// this entry script (set in layouts/app.blade.php from the newest mtime
+// across all JS files). Static unversioned imports can be served stale
+// from browser cache while this entry is fresh; a named-export mismatch
+// then fails linking for the ENTIRE module graph, leaving every inline
+// onclick handler (showPage, modals, ...) undefined and the UI frozen.
+const moduleVersion = new URL(import.meta.url).searchParams.get('v');
+const moduleUrl = (/** @type {string} */ path) => (moduleVersion ? `${path}?v=${moduleVersion}` : path);
+
+const { showPage, updateNavActiveStates, inventorySubPages } = await import(moduleUrl('./modules/navigation.js'));
+const { openSidebar, closeSidebar, toggleSideInventory } = await import(moduleUrl('./modules/sidebar.js'));
+const { initGlobalListeners } = await import(moduleUrl('./modules/events.js'));
+const { openEditProductModal, closeEditProductModal, openEditCategoryModal, closeEditCategoryModal, filterProductsTable, initProductManager } = await import(moduleUrl('./modules/product-manager.js'));
+const { openAddSupplierModal, closeAddSupplierModal, openEditSupplierModal, closeEditSupplierModal, openEmailSuppliersModal, closeEmailSuppliersModal, openReorderModal, closeReorderModal, openStockInModal, closeStockInModal, closeCriticalStockModal, initSupplierManager } = await import(moduleUrl('./modules/supplier-manager.js'));
+const { initTopbar, toggleNotifPanel, closeNotifPanel, toggleProfilePanel, closeProfilePanel } = await import(moduleUrl('./modules/topbar.js'));
+const { initGlobalSearch } = await import(moduleUrl('./modules/global-search.js'));
+const { initNotificationsPage, loadNotificationsPage } = await import(moduleUrl('./modules/notifications-page.js'));
+const { initAnalyticsPeriods } = await import(moduleUrl('./modules/analytics-periods.js'));
 
 // ---- Window globals for Blade template inline handlers ----
 window.showPage               = showPage;

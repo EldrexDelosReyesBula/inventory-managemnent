@@ -2384,7 +2384,7 @@ dialog.barcode-dialog { overflow-y: auto; }
 .scale-toggle-btn.is-active { background: var(--primary); color: #fff; }
 
 /* ---- Dashboard 7-day diverging bars (In above axis, Out below) ---- */
-.mini-bars.diverging { display: grid; grid-template-rows: 1fr 1fr; align-items: stretch; }
+.mini-bars.diverging { display: grid; grid-template-rows: 1fr 1fr; align-items: stretch; justify-content: stretch; }
 .mini-diverge-half { display: flex; justify-content: center; align-items: flex-end; gap: 3px; min-height: 0; }
 .mini-diverge-half.is-below { align-items: flex-start; border-top: 1px solid var(--border); }
 .mini-bar.is-zero { height: 3px !important; background: var(--n-300); opacity: .55; }

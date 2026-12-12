@@ -5,7 +5,10 @@
  * - Auto-dismiss at manual close button para sa flash notifications (alerts).
  */
 
-import { closeSidebar } from './sidebar.js';
+// No static import of sidebar.js: script.js loads every module with a
+// cache-bust ?v= token, and an unversioned static import here could be
+// served stale and break linking. The orchestrator assigns
+// window.closeSidebar before initGlobalListeners() runs.
 
 /**
  * Isara at tanggalin ang isang alert box nang may smooth fade-out animation.
@@ -65,14 +68,14 @@ export function initGlobalListeners() {
             return;
         }
         if (!sidebar.contains(target)) {
-            closeSidebar();
+            window.closeSidebar?.();
         }
     });
 
     // Escape key listener: isara ang sidebar kung bukas
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            closeSidebar();
+            window.closeSidebar?.();
         }
     });
 

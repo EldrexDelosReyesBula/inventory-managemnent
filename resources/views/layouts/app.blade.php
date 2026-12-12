@@ -53,9 +53,19 @@
     <script src="{{ asset('js/vendor/JsBarcode.all.min.js') }}"></script>
     @vite('resources/js/hardware-scanner.js')
     {{-- Cache-busted like the stylesheet above: without ?v= browsers can keep
-         serving a stale script.js (heuristic caching on Last-Modified), which
-         silently disables newer modules such as the analytics period tabs. --}}
-    <script type="module" src="{{ asset('js/script.js') }}?v={{ filemtime(public_path('js/script.js')) }}"></script>
+         serving stale JS (heuristic caching on Last-Modified), which silently
+         disables newer modules. The version is the newest mtime across the
+         entry script AND all modules, and script.js imports modules with
+         this same token — a stale module lacking a new named export would
+         otherwise fail linking for the whole graph (frozen navigation). --}}
+    @php
+        $jsAssetFiles = array_merge(
+            [public_path('js/script.js')],
+            glob(public_path('js/modules/*.js')) ?: []
+        );
+        $jsVersion = $jsAssetFiles ? max(array_map('filemtime', $jsAssetFiles)) : 1;
+    @endphp
+    <script type="module" src="{{ asset('js/script.js') }}?v={{ $jsVersion }}"></script>
     @stack('scripts')
 
 </body>
